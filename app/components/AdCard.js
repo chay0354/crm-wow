@@ -46,7 +46,7 @@ export default function AdCard({ ad, disabled }) {
       <div className="ad-body">
         <div className="ad-top">
           <b>{ad.name}</b>
-          <span className={`pill ${tone}`}>{label}</span>
+          <span className={`pill ${tone}`}><span className="dot" />{label}</span>
         </div>
         {ad.body && <p className="ad-text">{ad.body}</p>}
         <p className="ad-meta">

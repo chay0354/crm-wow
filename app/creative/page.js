@@ -21,17 +21,19 @@ export default async function CreativePage() {
 
   return (
     <main className="wrap">
-      <header className="page-head">
+      <header className="header">
+        <div>
         <h1>סוכן הקריאייטיב</h1>
         <p className="lead">כותב מודעות ויוצר תמונות לפי בריף. שום דבר לא עולה לפרסום בלי שתלחץ, וקמפיין חדש תמיד נוצר מושהה.</p>
+        </div>
       </header>
       {!aiReady && (
-        <div className="banner readonly">
+        <div className="note">
           חסר מפתח OpenAI. מוסיפים ב־Vercel ← Settings ← Environment Variables משתנה בשם OPENAI_API_KEY, ועושים Redeploy.
         </div>
       )}
-      {missing.length > 0 && <div className="banner readonly">החיבור ל־Meta לא מוגדר ({missing.join(', ')}), אז אפשר ליצור מודעות אבל לא להעלות אותן.</div>}
-      {!cfg.allowWrites && <div className="banner readonly">שינויים בפרסום כבויים (ALLOW_WRITES). אפשר ליצור מודעות, אבל לא להעלות אותן.</div>}
+      {missing.length > 0 && <div className="note">החיבור ל־Meta לא מוגדר ({missing.join(', ')}), אז אפשר ליצור מודעות אבל לא להעלות אותן.</div>}
+      {!cfg.allowWrites && <div className="note">שינויים בפרסום כבויים (ALLOW_WRITES). אפשר ליצור מודעות, אבל לא להעלות אותן.</div>}
       <CreativeStudio adsets={adsets} aiReady={aiReady} canPublish={cfg.allowWrites && !missing.length} maxBudget={cfg.maxTotalDailyBudget} />
     </main>
   );

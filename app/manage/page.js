@@ -24,7 +24,7 @@ function Stats({ m }) {
 
 function Pill({ s }) {
   const [label, tone] = STATUS[s] || [s, ''];
-  return <span className={`pill ${tone}`}>{label}</span>;
+  return <span className={`pill ${tone}`}><span className="dot" />{label}</span>;
 }
 
 export default async function ManagePage() {
@@ -42,18 +42,22 @@ export default async function ManagePage() {
   }
   const off = !cfg.allowWrites;
 
+  const count = data?.campaigns.length || 0;
+  const live = data ? data.campaigns.filter((c) => c.status === 'ACTIVE').length : 0;
+
   return (
     <main className="wrap">
-      <header className="page-head">
-        <h1>ניהול קמפיינים</h1>
-        <p className="lead">
-          הפעלה והשהיה, תקציבים, שמות ועריכת מודעות{data?.account.name ? ` בחשבון ${data.account.name}` : ''}. כל שינוי נשלח ל־Meta רק אחרי שתאשר.
-        </p>
+      <header className="header">
+        <div>
+          <h1>ניהול קמפיינים</h1>
+          <p className="meta">
+            {data ? `${count} קמפיינים, ${live} פעילים${data.account.name ? ` בחשבון ${data.account.name}` : ''}. ` : ''}כל שינוי נשלח ל־Meta רק אחרי שתאשר.
+          </p>
+        </div>
       </header>
-      {cfg.mock && <div className="banner demo">נתוני דמו. המערכת לא מחוברת לחשבון אמיתי (META_MOCK=1).</div>}
-      {missing.length > 0 && <div className="banner readonly">חסרים משתני סביבה: {missing.join(', ')}</div>}
-      {off && <div className="banner readonly">שינויים כבויים, אפשר רק לצפות. להפעלה: ALLOW_WRITES=true ב־Vercel ו־Redeploy.</div>}
-      {error && <div className="banner readonly">Meta לא החזירה נתונים: {error}</div>}
+      {missing.length > 0 && <p className="note">חסרים משתני סביבה: {missing.join(', ')}</p>}
+      {off && <p className="note">שינויים כבויים, אפשר רק לצפות. להפעלה מגדירים ALLOW_WRITES=true ב־Vercel ועושים Redeploy.</p>}
+      {error && <p className="note bad">Meta לא החזירה נתונים: {error}</p>}
 
       {data && data.campaigns.length === 0 && (
         <section className="panel">
@@ -62,48 +66,52 @@ export default async function ManagePage() {
       )}
 
       {data?.campaigns.map((c) => (
-        <section key={c.id} className="panel camp">
-          <div className="camp-head">
-            <div className="camp-title">
-              <h2>{c.name}</h2>
-              <div className="row">
+        <details key={c.id} className="camp" open={c.status === 'ACTIVE'}>
+          <summary className="camp-head">
+            <span className="caret" aria-hidden="true" />
+            <span className="camp-title">
+              <b>{c.name}</b>
+              <span className="row">
                 <Pill s={c.effective} />
                 <span className="sub">{OBJ[c.objective] || c.objective}</span>
                 <span className="sub">{c.dailyBudget ? 'תקציב ברמת הקמפיין' : c.lifetime ? 'תקציב כולל' : 'תקציב ברמת קבוצות המודעות'}</span>
-              </div>
-            </div>
+                <span className="sub">{c.adsets.length === 1 ? 'קבוצה אחת' : `${c.adsets.length} קבוצות`}</span>
+              </span>
+            </span>
             <Stats m={c.metrics} />
-          </div>
-          <div className="camp-controls">
-            {c.dailyBudget !== null && <BudgetEditor id={c.id} value={c.dailyBudget} disabled={off} />}
-            <EntityActions id={c.id} name={c.name} status={c.status} kindLabel="הקמפיין" disabled={off} />
-          </div>
-
-          {c.adsets.map((s) => (
-            <div key={s.id} className="adset">
-              <div className="adset-head">
-                <div>
-                  <h3><span className="lvl">קבוצת מודעות</span>{s.name}</h3>
-                  <div className="row">
-                    <Pill s={s.effective} />
-                    <span className="sub">{s.ads.length === 1 ? 'מודעה אחת' : `${s.ads.length} מודעות`}</span>
-                  </div>
-                </div>
-                <Stats m={s.metrics} />
-              </div>
-              <div className="camp-controls">
-                {s.dailyBudget !== null && <BudgetEditor id={s.id} value={s.dailyBudget} disabled={off} />}
-                <EntityActions id={s.id} name={s.name} status={s.status} kindLabel="קבוצת המודעות" disabled={off} />
-              </div>
-              <div className="ads">
-                {s.ads.map((a) => (
-                  <AdCard key={a.id} ad={a} disabled={off} />
-                ))}
-                <AddAdForm adsetId={s.id} adsetName={s.name} disabled={off} />
-              </div>
+          </summary>
+          <div className="camp-body">
+            <div className="camp-controls">
+              {c.dailyBudget !== null && <BudgetEditor id={c.id} value={c.dailyBudget} disabled={off} />}
+              <EntityActions id={c.id} name={c.name} status={c.status} kindLabel="הקמפיין" disabled={off} />
             </div>
-          ))}
-        </section>
+
+            {c.adsets.map((s) => (
+              <div key={s.id} className="adset">
+                <div className="adset-head">
+                  <div>
+                    <h3><span className="lvl">קבוצת מודעות</span>{s.name}</h3>
+                    <div className="row">
+                      <Pill s={s.effective} />
+                      <span className="sub">{s.ads.length === 1 ? 'מודעה אחת' : `${s.ads.length} מודעות`}</span>
+                    </div>
+                  </div>
+                  <Stats m={s.metrics} />
+                </div>
+                <div className="camp-controls">
+                  {s.dailyBudget !== null && <BudgetEditor id={s.id} value={s.dailyBudget} disabled={off} />}
+                  <EntityActions id={s.id} name={s.name} status={s.status} kindLabel="קבוצת המודעות" disabled={off} />
+                </div>
+                <div className="ads">
+                  {s.ads.map((a) => (
+                    <AdCard key={a.id} ad={a} disabled={off} />
+                  ))}
+                  <AddAdForm adsetId={s.id} adsetName={s.name} disabled={off} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
       ))}
     </main>
   );

@@ -69,13 +69,6 @@ export default async function Page() {
 
   return (
     <main className="wrap">
-      {cfg.mock && <div className="banner demo">נתוני דמו. המערכת לא מחוברת לחשבון אמיתי (META_MOCK=1).</div>}
-      {!cfg.allowWrites && (
-        <div className="banner readonly">
-          מצב הצעות בלבד: הסוכן קורא נתונים ומציע שינויים, אבל כפתור "אשר" כבוי. להפעלה: ALLOW_WRITES=true ב־Vercel.
-        </div>
-      )}
-
       <header className="header">
         <div>
           <h1>סקירה והצעות</h1>
@@ -92,6 +85,10 @@ export default async function Page() {
           </div>
         </div>
       </header>
+
+      {!cfg.allowWrites && (
+        <p className="note">מצב הצעות בלבד: הסוכן קורא נתונים ומציע שינויים, אבל אי אפשר לאשר אותם. להפעלה מגדירים ALLOW_WRITES=true ב־Vercel.</p>
+      )}
 
       <section className="kpis" aria-label="מדדים">
         <div className="kpi">
@@ -121,112 +118,110 @@ export default async function Page() {
         </div>
       </section>
 
-      <div className="cols">
-        <div className="main">
-          <section className="panel" aria-labelledby="chart-h">
-            <h2 id="chart-h">
-              הוצאה יומית ב־14 הימים האחרונים <span className="sub">המספר מעל עמודה הוא מספר הלידים</span>
-            </h2>
-            {data.daily.length ? (
-              <>
-                <div className="chart" role="img" aria-label="הוצאה יומית ב־14 הימים האחרונים">
-                  {data.daily.map((d, i) => (
-                    <div
-                      key={d.date}
-                      className={`bar${i === data.daily.length - 1 ? ' today' : ''}`}
-                      style={{ height: `${Math.max(2, (d.spend / maxSpend) * 100)}%` }}
-                      title={`${dm(d.date)}: ${ils(d.spend)}, ${d.leads} לידים`}
-                    >
-                      {d.leads > 0 && <span>{d.leads}</span>}
-                    </div>
-                  ))}
-                </div>
-                <div className="chart-x">
-                  <span>{dm(data.daily[0].date)}</span>
-                  <span>היום</span>
-                </div>
-              </>
-            ) : (
-              <p className="empty">אין עדיין הוצאה ב־14 הימים האחרונים.</p>
-            )}
-          </section>
-
-          <section className="panel" aria-labelledby="camp-h">
-            <h2 id="camp-h">
-              קמפיינים <span className="sub">7 ימים אחרונים</span>
-            </h2>
-            {data.campaigns.length ? (
-              <div className="table-box">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>קמפיין</th>
-                      <th>סטטוס</th>
-                      <th>תקציב יומי</th>
-                      <th>הוצאה</th>
-                      <th>לידים</th>
-                      <th>עלות לליד</th>
-                      <th>הקלקה</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.campaigns.map((c) => {
-                      const [label, tone] = STATUS[c.status] || [c.status, ''];
-                      return (
-                        <tr key={c.id}>
-                          <td className="name">
-                            {c.name}
-                            <span className="small">{c.cbo ? 'תקציב ברמת קמפיין' : 'תקציב ברמת קבוצת מודעות'}</span>
-                          </td>
-                          <td>
-                            <span className={`pill ${tone}`}>{label}</span>
-                          </td>
-                          <td className="n">{c.dailyBudget ? ils(c.dailyBudget) : c.hasLifetimeBudget ? 'כולל' : '—'}</td>
-                          <td className="n">{ils(c.spend)}</td>
-                          <td className="n">{int(c.leads)}</td>
-                          <td className="n">{ils(c.cpl, 1)}</td>
-                          <td className="n">{c.impressions ? `${c.ctr.toFixed(2)}%` : '—'}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="empty">אין קמפיינים בחשבון. כשתיצור קמפיין, הוא יופיע כאן.</p>
-            )}
-          </section>
+      <section className="queue" aria-labelledby="prop-h">
+        <div className="queue-head">
+          <h2 id="prop-h">מחכה לאישור שלך{proposals.length > 0 && <span className="count">{proposals.length}</span>}</h2>
+          <p className="sub">
+            {benchmark ? `ההשוואה היא לעלות לליד של ${benchmarkLabel}: ${ils(benchmark, 1)}.` : 'עוד אין לידים להשוואה. הסוכן מחכה לנתונים.'} שינוי תקציב מקסימלי: {cfg.maxChangePct}%.
+          </p>
         </div>
+        {proposals.length ? (
+          <div className="queue-list">
+            {proposals.map((p) => <ProposalCard key={`${p.entityId}-${p.kind}`} proposal={p} allowWrites={cfg.allowWrites} />)}
+          </div>
+        ) : (
+          <p className="empty">אין כרגע שינויים להציע. כל הקמפיינים בטווח.</p>
+        )}
+      </section>
 
-        <aside className="side">
-          <section className="panel proposals" aria-labelledby="prop-h">
-            <h2 id="prop-h">
-              מחכה לאישור שלך <span className="count">{proposals.length}</span>
-            </h2>
-            <p className="sub basis">
-              {benchmark ? `ההשוואה היא לעלות לליד של ${benchmarkLabel}: ${ils(benchmark, 1)}.` : 'עוד אין לידים להשוואה. הסוכן מחכה לנתונים.'} שינוי תקציב מקסימלי: {cfg.maxChangePct}%.
-            </p>
-            <div className="stack">
-              {proposals.length ? (
-                proposals.map((p) => <ProposalCard key={`${p.entityId}-${p.kind}`} proposal={p} allowWrites={cfg.allowWrites} />)
-              ) : (
-                <p className="empty">אין כרגע שינויים להציע. הכל בטווח.</p>
-              )}
-            </div>
-          </section>
-
-          {notes.length > 0 && (
-            <section className="panel" aria-labelledby="notes-h">
-              <h2 id="notes-h">שווה לדעת</h2>
-              <ul className="notes">
-                {notes.map((n) => (
-                  <li key={n}>{n}</li>
+      <div className="cols">
+        <section className="panel main" aria-labelledby="chart-h">
+          <h2 id="chart-h">
+            הוצאה יומית, 14 ימים <span className="sub">המספר מעל עמודה הוא מספר הלידים</span>
+          </h2>
+          {data.daily.length ? (
+            <>
+              <div className="chart" role="img" aria-label="הוצאה יומית ב־14 הימים האחרונים">
+                {data.daily.map((d, i) => (
+                  <div
+                    key={d.date}
+                    className={`bar${i === data.daily.length - 1 ? ' today' : ''}`}
+                    style={{ height: `${Math.max(2, (d.spend / maxSpend) * 100)}%` }}
+                    title={`${dm(d.date)}: ${ils(d.spend)}, ${d.leads} לידים`}
+                  >
+                    {d.leads > 0 && <span>{d.leads}</span>}
+                  </div>
                 ))}
-              </ul>
-            </section>
+              </div>
+              <div className="chart-x">
+                <span>{dm(data.daily[0].date)}</span>
+                <span>היום</span>
+              </div>
+            </>
+          ) : (
+            <p className="empty">אין עדיין הוצאה ב־14 הימים האחרונים.</p>
           )}
-        </aside>
+        </section>
+
+        <section className="panel side" aria-labelledby="notes-h">
+          <h2 id="notes-h">שווה לדעת</h2>
+          {notes.length > 0 ? (
+            <ul className="notes">
+              {notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty">אין כרגע משהו חריג בחשבון.</p>
+          )}
+        </section>
       </div>
+
+      <section className="panel" aria-labelledby="camp-h">
+        <h2 id="camp-h">
+          קמפיינים <span className="sub">7 ימים אחרונים</span>
+        </h2>
+        {data.campaigns.length ? (
+          <div className="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>קמפיין</th>
+                  <th>סטטוס</th>
+                  <th className="n">תקציב יומי</th>
+                  <th className="n">הוצאה</th>
+                  <th className="n">לידים</th>
+                  <th className="n">עלות לליד</th>
+                  <th className="n">הקלקה</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.campaigns.map((c) => {
+                  const [label, tone] = STATUS[c.status] || [c.status, ''];
+                  return (
+                    <tr key={c.id}>
+                      <td className="name">
+                        {c.name}
+                        <span className="small">{c.cbo ? 'תקציב ברמת קמפיין' : 'תקציב ברמת קבוצת מודעות'}</span>
+                      </td>
+                      <td>
+                        <span className={`pill ${tone}`}><span className="dot" />{label}</span>
+                      </td>
+                      <td className="n">{c.dailyBudget ? ils(c.dailyBudget) : c.hasLifetimeBudget ? 'כולל' : '—'}</td>
+                      <td className="n">{ils(c.spend)}</td>
+                      <td className="n">{int(c.leads)}</td>
+                      <td className="n">{ils(c.cpl, 1)}</td>
+                      <td className="n">{c.impressions ? `${c.ctr.toFixed(2)}%` : '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="empty">אין קמפיינים בחשבון. קמפיין שתיצור יופיע כאן.</p>
+        )}
+      </section>
     </main>
   );
 }

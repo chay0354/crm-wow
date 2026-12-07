@@ -10,19 +10,21 @@ export default async function NewPage() {
   const missing = missingConfig(cfg);
   const readiness = missing.length || cfg.mock ? null : await checkReadiness(cfg).catch(() => null);
   return (
-    <main className="wrap">
-      <header className="page-head">
+    <main className="wrap narrow">
+      <header className="header">
+        <div>
         <h1>קמפיין חדש</h1>
         <p className="lead">קמפיין, קהל ומודעה ראשונה בטופס אחד. הקמפיין נוצר מושהה, ושום דבר לא מוציא כסף עד שתלחץ "הפעל" במסך הניהול.</p>
+        </div>
       </header>
-      {missing.length > 0 && <div className="banner readonly">חסרים משתני סביבה: {missing.join(', ')}</div>}
-      {!cfg.allowWrites && <div className="banner readonly">שינויים כבויים. כדי ליצור קמפיינים, הגדר ALLOW_WRITES=true ב־Vercel ועשה Redeploy.</div>}
+      {missing.length > 0 && <p className="note">חסרים משתני סביבה: {missing.join(', ')}</p>}
+      {!cfg.allowWrites && <p className="note">שינויים כבויים. כדי ליצור קמפיינים, הגדר ALLOW_WRITES=true ב־Vercel ועשה Redeploy.</p>}
       {readiness && (
-        <section className="panel" aria-labelledby="ready-h">
-          <h2 id="ready-h">
-            מוכנות לעלייה לאוויר
-            <span className={`pill ${readiness.ready ? 'ok' : 'bad'}`}><span className="dot" />{readiness.ready ? 'מוכן' : 'חסרים דברים'}</span>
-          </h2>
+        <details className="panel readiness" open={!readiness.ready}>
+          <summary>
+            <h2>מוכנות לעלייה לאוויר</h2>
+            <span className={`pill ${readiness.ready ? 'ok' : 'bad'}`}><span className="dot" />{readiness.ready ? 'הכל מוכן' : `חסרים ${readiness.checks.filter((c) => !c.ok && !c.optional).length} דברים`}</span>
+          </summary>
           <ul className="checks">
             {readiness.checks.map((c) => (
               <li key={c.label} className={c.ok ? 'ok' : c.optional ? 'opt' : 'bad'}>
@@ -40,7 +42,7 @@ export default async function NewPage() {
               ))}
             </dl>
           </details>
-        </section>
+        </details>
       )}
       <NewCampaignForm disabled={!cfg.allowWrites || missing.length > 0} maxBudget={cfg.maxTotalDailyBudget} />
     </main>

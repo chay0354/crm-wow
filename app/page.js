@@ -32,51 +32,50 @@ export default async function Home() {
 
   return (
     <main className="wrap home">
-      {cfg.mock && <div className="banner demo">נתוני דמו. המערכת לא מחוברת לחשבון אמיתי (META_MOCK=1).</div>}
+      <ChiefChat aiReady={aiReady} />
 
-      <div className="window">
-        <ChiefChat aiReady={aiReady} />
-
-        <section className="pane agent" aria-labelledby="ads-h">
+      <aside className="rail" aria-label="הסוכנים">
+        <section className="agent" aria-labelledby="ads-h">
           <div className="agent-top">
-            <h2 id="ads-h">סוכן הפרסום</h2>
-            <Status tone={dash ? 'ok' : 'warn'}>{dash ? 'מחובר ל־Meta' : metaReady ? 'שגיאה בחיבור' : 'לא מחובר'}</Status>
+            <h2 id="ads-h"><Link href="/ads">סוכן הפרסום</Link></h2>
+            <Status tone={dash ? 'ok' : 'warn'}>{dash ? (cfg.mock ? 'דמו' : 'מחובר') : metaReady ? 'שגיאה בחיבור' : 'לא מחובר'}</Status>
           </div>
           <p className="agent-role">עוקב אחרי הקמפיינים ב־Meta, מציע שינויי תקציב והשהיות, ויוצר קמפיינים חדשים.</p>
           <dl className="figs">
             <div><dt>הוצאה השבוע</dt><dd>{dash ? ils(dash.week.spend) : '—'}</dd></div>
             <div><dt>לידים השבוע</dt><dd>{dash ? int(dash.week.leads) : '—'}</dd></div>
-            <div><dt>קמפיינים פעילים</dt><dd>{dash ? `${int(active)} מתוך ${int(dash.campaigns.length)}` : '—'}</dd></div>
+            <div><dt>קמפיינים פעילים</dt><dd>{dash ? <>{int(active)}<small> מתוך {int(dash.campaigns.length)}</small></> : '—'}</dd></div>
           </dl>
-          {(missing.length > 0 || proposals.length > 0) && (
-            <div className="todo">
-              {missing.length > 0 && <p className="todo-warn">לפני עלייה לאוויר חסר: {missing.map((c) => c.label).join(', ')}. <Link href="/new">לפרטים</Link></p>}
-              {proposals.length > 0 && <p><Link href="/ads">{proposals.length === 1 ? 'הצעה אחת לשינוי מחכה' : `${proposals.length} הצעות לשינוי מחכות`}</Link> לאישור שלך.</p>}
-            </div>
+          {proposals.length > 0 && (
+            <Link href="/ads" className="waiting">
+              <b>{proposals.length}</b>
+              <span>{proposals.length === 1 ? 'הצעה לשינוי מחכה לאישור שלך' : 'הצעות לשינוי מחכות לאישור שלך'}</span>
+            </Link>
           )}
+          {missing.length > 0 && <p className="todo-warn">לפני עלייה לאוויר חסר: {missing.map((c) => c.label).join(', ')}. <Link href="/new">לפרטים</Link></p>}
           {dash && !missing.length && !proposals.length && <p className="todo-calm">אין כרגע הצעות שמחכות לך.</p>}
           <div className="agent-links">
-            <Link href="/ads" className="btn primary">לסוכן הפרסום</Link>
-            <Link href="/new" className="btn ghost">קמפיין חדש</Link>
+            <Link href="/ads" className="chip">לסקירה</Link>
+            <Link href="/new" className="chip">קמפיין חדש</Link>
           </div>
         </section>
 
-        <section className="pane agent" aria-labelledby="cr-h">
+        <section className="agent" aria-labelledby="cr-h">
           <div className="agent-top">
-            <h2 id="cr-h">סוכן הקריאייטיב</h2>
-            <Status tone={aiReady ? 'ok' : 'warn'}>{aiReady ? 'מוכן' : 'חסר מפתח OpenAI'}</Status>
+            <h2 id="cr-h"><Link href="/creative">סוכן הקריאייטיב</Link></h2>
+            <Status tone={aiReady ? 'ok' : 'warn'}>{aiReady ? 'מוכן' : 'חסר מפתח'}</Status>
           </div>
           <p className="agent-role">כותב מודעות בעברית לפי בריף, מכין תמונה לכל מודעה, ומעלה לקמפיין רק אחרי שתאשר.</p>
-          <ol className="can">
-            <li><b>בריף</b>מה מפרסמים ולמי</li>
-            <li><b>מודעות</b>2 עד 4 כיוונים שונים, עם תמונה</li>
-            <li><b>העלאה</b>לקבוצה קיימת או לקמפיין חדש ומושהה</li>
+          <ol className="flow">
+            <li><b>בריף</b> מה מפרסמים ולמי</li>
+            <li><b>מודעות</b> 2 עד 4 כיוונים שונים, עם תמונה</li>
+            <li><b>העלאה</b> לקבוצה קיימת או לקמפיין חדש ומושהה</li>
           </ol>
           <div className="agent-links">
-            <Link href="/creative" className="btn primary">לסוכן הקריאייטיב</Link>
+            <Link href="/creative" className="chip">לכתיבת מודעות</Link>
           </div>
         </section>
-      </div>
+      </aside>
     </main>
   );
 }

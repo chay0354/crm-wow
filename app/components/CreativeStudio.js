@@ -60,6 +60,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
         }}
       >
         <h2>בריף</h2>
+        <p className="sub brief-lead">ככל שהבריף מדויק יותר, המודעות יוצאות טובות יותר. פרטים אמיתיים עדיפים על סופרלטיבים.</p>
         <div className="fields">
           <label className="field">
             <span>על העסק (נשמר בדפדפן לפעם הבאה)</span>
@@ -104,6 +105,13 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
         </div>
       </form>
 
+      <div className="concepts">
+        {concepts.length === 0 && (
+          <div className="concepts-empty">
+            <h2>המודעות יופיעו כאן</h2>
+            <p>ממלאים את הבריף ולוחצים "כתוב מודעות". לכל מודעה אפשר לערוך את הטקסט, ליצור תמונה או להעלות תמונה משלך, ולראות איך היא תיראה בפיד לפני שהיא עולה.</p>
+          </div>
+        )}
       {concepts.map((c, i) => (
         <ConceptCard
           key={c.key}
@@ -118,6 +126,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
           onRemove={() => setConcepts((list) => list.filter((x) => x.key !== c.key))}
         />
       ))}
+      </div>
     </div>
   );
 }

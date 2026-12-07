@@ -1,5 +1,7 @@
 import './globals.css';
 import Nav from './components/Nav.js';
+import { getConfig, missingConfig } from '../lib/config.js';
+import { aiConfig } from '../lib/openai.js';
 
 export const metadata = {
   title: 'Wowindow – מערכת סוכנים',
@@ -7,22 +9,32 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport = { themeColor: '#2B2F33' };
+export const viewport = { themeColor: '#123A34' };
 
 export default function RootLayout({ children }) {
+  // Cheap, env-only checks: the shell shows connection state on every screen without calling Meta.
+  const cfg = getConfig();
+  const status = {
+    mock: cfg.mock,
+    meta: !missingConfig(cfg).length,
+    ai: Boolean(aiConfig().key),
+    writes: cfg.allowWrites,
+  };
   return (
     <html lang="he" dir="rtl">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
       <body>
-        <Nav />
-        {children}
+        <div className="shell">
+          <Nav status={status} />
+          <div className="stage">{children}</div>
+        </div>
       </body>
     </html>
   );

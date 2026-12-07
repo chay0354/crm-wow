@@ -4,9 +4,9 @@ import { useEffect, useState, useTransition } from 'react';
 import { approveProposal } from '../actions.js';
 
 const KIND = {
-  increase: { label: 'הגדלת תקציב', tone: 'up' },
-  decrease: { label: 'הקטנת תקציב', tone: 'down' },
-  pause: { label: 'השהיה', tone: 'stop' },
+  increase: { label: 'הגדלת תקציב', tone: 'up', glyph: '↑' },
+  decrease: { label: 'הקטנת תקציב', tone: 'down', glyph: '↓' },
+  pause: { label: 'השהיה', tone: 'stop', glyph: '❙❙' },
 };
 
 const keyOf = (p) => `noa-dismiss:${p.entityId}:${p.kind}:${p.proposedMinor ?? ''}`;
@@ -40,7 +40,7 @@ export default function ProposalCard({ proposal, allowWrites }) {
 
   return (
     <article className={`proposal ${kind.tone}`}>
-      <span className="kind">{kind.label}</span>
+      <span className="kind"><span className="glyph" aria-hidden="true">{kind.glyph}</span>{kind.label}</span>
       <h3>{proposal.title}</h3>
       <p>{proposal.reason}</p>
       <p className="impact">{proposal.impact}</p>
@@ -49,7 +49,7 @@ export default function ProposalCard({ proposal, allowWrites }) {
       ) : (
         <div className="actions">
           <button className="btn primary" onClick={approve} disabled={pending || !allowWrites} title={allowWrites ? '' : 'מצב הצעות בלבד'}>
-            {pending ? 'מבצע…' : allowWrites ? 'אשר' : 'אשר (כבוי)'}
+            {pending ? 'מבצע…' : allowWrites ? 'אשר ובצע' : 'אישור כבוי'}
           </button>
           <button className="btn ghost" onClick={dismiss} disabled={pending}>
             לא עכשיו

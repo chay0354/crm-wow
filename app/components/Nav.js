@@ -4,59 +4,115 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const ADS = ['/ads', '/manage', '/new'];
-const MAIN = [
-  { href: '/', label: 'הסוכן הראשי', short: 'ראשי', match: (p) => p === '/' },
-  { href: '/ads', label: 'סוכן הפרסום', short: 'פרסום', match: (p) => ADS.includes(p) },
-  { href: '/creative', label: 'סוכן הקריאייטיב', short: 'קריאייטיב', match: (p) => p === '/creative' },
-];
-const ADS_TABS = [
+export const ADS_TABS = [
   { href: '/ads', label: 'סקירה והצעות' },
   { href: '/manage', label: 'ניהול קמפיינים' },
   { href: '/new', label: 'קמפיין חדש' },
 ];
 
-// A window seen from the front: one wide pane on top, two sashes below.
-export function WindowMark({ size = 22 }) {
+// A pane with one clean pass of the squeegee across it.
+export function WindowMark({ size = 26 }) {
   return (
-    <svg className="mark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="21" height="21" rx="2" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M2.5 10h19M12 10v12" stroke="currentColor" strokeWidth="2.2" />
+    <svg className="mark" width={size} height={size} viewBox="0 0 26 26" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="23" height="23" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M5 17.5c4.5-1.6 10.5-6.4 16-11" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
     </svg>
   );
 }
 
-export default function Nav() {
+const Icon = {
+  chief: (
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v9H8.5L5 16.5v-3H3z" /></svg>
+  ),
+  ads: (
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16.5h14M5.5 13.5v-4M10 13.5v-9M14.5 13.5v-6" /></svg>
+  ),
+  creative: (
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3-8.5 8.5-4 1 1-4z M11.5 5.5l3 3" /></svg>
+  ),
+};
+
+const MAIN = [
+  { href: '/', label: 'הסוכן הראשי', short: 'ראשי', icon: Icon.chief, match: (p) => p === '/' },
+  { href: '/ads', label: 'סוכן הפרסום', short: 'פרסום', icon: Icon.ads, match: (p) => ADS.includes(p) },
+  { href: '/creative', label: 'סוכן הקריאייטיב', short: 'קריאייטיב', icon: Icon.creative, match: (p) => p === '/creative' },
+];
+
+function StatusList({ status }) {
+  const rows = [
+    { on: status.meta, label: status.mock ? 'Meta: נתוני דמו' : status.meta ? 'מחובר ל־Meta' : 'Meta לא מחובר' },
+    { on: status.ai, label: status.ai ? 'OpenAI מוכן' : 'חסר מפתח OpenAI' },
+    { on: status.writes, label: status.writes ? 'שינויים בפרסום פעילים' : 'מצב הצעות בלבד' },
+  ];
+  return (
+    <ul className="sys">
+      {rows.map((r) => (
+        <li key={r.label} className={r.on ? 'on' : 'off'}><i aria-hidden="true" />{r.label}</li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Nav({ status }) {
   const path = usePathname();
+  const inAds = ADS.includes(path);
+  const healthy = status.meta && status.ai && !status.mock;
   return (
     <>
-      <header className="topbar">
-        <div className="topbar-in">
-          <Link href="/" className="brand" aria-label="Wowindow, דף הבית">
-            <WindowMark />
-            <b>Wowindow</b>
-          </Link>
-          <nav className="mainnav" aria-label="סוכנים">
-            {MAIN.map((t) => {
-              const on = t.match(path);
-              return (
-                <Link key={t.href} href={t.href} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}>
-                  <span className="long">{t.label}</span>
-                  <span className="short">{t.short}</span>
+      <aside className="side-nav" aria-label="ניווט">
+        <Link href="/" className="brand" aria-label="Wowindow, דף הבית">
+          <WindowMark />
+          <span><b>Wowindow</b><small>מערכת סוכנים</small></span>
+        </Link>
+        <nav className="agents-nav">
+          {MAIN.map((t) => {
+            const on = t.match(path);
+            return (
+              <div key={t.href} className={`nav-item${on ? ' on' : ''}`}>
+                <Link href={t.href} aria-current={on && path === t.href ? 'page' : undefined}>
+                  {t.icon}
+                  {t.label}
                 </Link>
-              );
-            })}
-          </nav>
-        </div>
+                {t.href === '/ads' && on && (
+                  <div className="nav-sub">
+                    {ADS_TABS.map((s) => (
+                      <Link key={s.href} href={s.href} className={path === s.href ? 'on' : ''} aria-current={path === s.href ? 'page' : undefined}>{s.label}</Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+        <StatusList status={status} />
+      </aside>
+
+      {/* phones: a slim top bar, agents at the bottom, ads sections as a strip */}
+      <header className="m-top">
+        <Link href="/" className="brand" aria-label="Wowindow, דף הבית"><WindowMark size={22} /><b>Wowindow</b></Link>
+        <span className={`m-health ${healthy ? 'on' : 'off'}`}>
+          <i aria-hidden="true" />
+          {status.mock ? 'נתוני דמו' : healthy ? 'הכל מחובר' : 'חסר חיבור'}
+        </span>
       </header>
-      {ADS.includes(path) && (
-        <nav className="subnav" aria-label="סוכן הפרסום">
-          <div className="subnav-in">
-            {ADS_TABS.map((t) => (
-              <Link key={t.href} href={t.href} className={path === t.href ? 'on' : ''} aria-current={path === t.href ? 'page' : undefined}>{t.label}</Link>
-            ))}
-          </div>
+      {inAds && (
+        <nav className="m-sub" aria-label="סוכן הפרסום">
+          {ADS_TABS.map((s) => (
+            <Link key={s.href} href={s.href} className={path === s.href ? 'on' : ''} aria-current={path === s.href ? 'page' : undefined}>{s.label}</Link>
+          ))}
         </nav>
       )}
+      <nav className="m-tabs" aria-label="סוכנים">
+        {MAIN.map((t) => {
+          const on = t.match(path);
+          return (
+            <Link key={t.href} href={t.href} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}>
+              {t.icon}
+              <span>{t.short}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 }

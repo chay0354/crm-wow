@@ -53,57 +53,71 @@ export default function ChiefChat({ aiReady }) {
     });
   };
 
+  const empty = messages.length === 0;
   return (
-    <section className="pane chief" aria-labelledby="chief-h">
+    <section className={`chief${empty ? ' is-empty' : ''}`} aria-labelledby="chief-h">
       <div className="chief-head">
-        <div>
-          <h1 id="chief-h">הסוכן הראשי</h1>
-          <p>כתוב מה צריך. הסוכן הראשי מעביר את המשימה לסוכן הפרסום או לסוכן הקריאייטיב ומחזיר תשובה אחת. שום שינוי בפרסום לא מתבצע בלי האישור שלך.</p>
-        </div>
-        {messages.length > 0 && (
-          <button type="button" className="link" onClick={() => { if (window.confirm('לנקות את השיחה?')) setMessages([]); }}>שיחה חדשה</button>
+        {empty ? (
+          <>
+            <h1 id="chief-h">מה צריך היום?</h1>
+            <p>הסוכן הראשי מעביר כל משימה לסוכן הפרסום או לסוכן הקריאייטיב ומחזיר תשובה אחת. שינוי בפרסום מתבצע רק אחרי שתאשר.</p>
+          </>
+        ) : (
+          <>
+            <h1 id="chief-h" className="chief-title">הסוכן הראשי</h1>
+            <button type="button" className="link" onClick={() => { if (window.confirm('לנקות את השיחה?')) setMessages([]); }}>שיחה חדשה</button>
+          </>
         )}
-      </div>
-
-      <div className="chat" aria-live="polite">
-        {messages.length === 0 && (
-          <div className="suggest" aria-label="שאלות לדוגמה">
-            {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" disabled={!aiReady || pending} onClick={() => send(s)}>{s}</button>
-            ))}
-          </div>
-        )}
-        {messages.map((m, i) => (
-          <div key={i} className={`msg ${m.role}`}>
-            {m.role === 'assistant' && <span className="who">הסוכן הראשי</span>}
-            {m.steps?.length > 0 && (
-              <div className="steps">
-                {m.steps.map((s, j) => (
-                  <span key={j} className={`step ${s.ok ? '' : 'bad'}`}><b>{AGENT[s.agent] || s.agent}</b> {s.label}{s.ok ? '' : ' (נכשל)'}</span>
-                ))}
-              </div>
-            )}
-            <div className="bubble">{m.content}</div>
-            {m.pending?.map((p, j) => <PendingCard key={j} action={p} />)}
-          </div>
-        ))}
-        {pending && <div className="msg assistant"><span className="who">הסוכן הראשי</span><div className="bubble typing">עובד על זה…</div></div>}
-        {error && <div className="result err">{error}</div>}
-        <div ref={end} />
       </div>
 
       <form className="ask" onSubmit={(e) => { e.preventDefault(); send(input); }}>
         <textarea
-          rows={2}
+          rows={empty ? 3 : 2}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
-          placeholder={aiReady ? 'למשל: איזה קמפיין מביא לידים הכי זולים?' : 'חסר מפתח OpenAI'}
+          placeholder={aiReady ? 'למשל: איזה קמפיין מביא לידים הכי זולים?' : 'הסוכן הראשי צריך מפתח OpenAI כדי לענות'}
           disabled={!aiReady}
           maxLength={4000}
+          aria-label="הודעה לסוכן הראשי"
         />
-        <button className="btn primary" disabled={!aiReady || pending || !input.trim()}>{pending ? 'רגע…' : 'שלח'}</button>
+        <div className="ask-bar">
+          <span className="ask-hint">Enter לשליחה, Shift+Enter לשורה חדשה</span>
+          <button className="btn primary" disabled={!aiReady || pending || !input.trim()}>{pending ? 'רגע…' : 'שלח'}</button>
+        </div>
       </form>
+
+      {empty && (
+        <div className="suggest" aria-label="שאלות לדוגמה">
+          <span className="suggest-label">אפשר להתחיל מכאן</span>
+          {SUGGESTIONS.map((s) => (
+            <button key={s} type="button" disabled={!aiReady || pending} onClick={() => send(s)}>{s}</button>
+          ))}
+        </div>
+      )}
+
+      {!empty && (
+        <div className="chat" aria-live="polite">
+          {messages.map((m, i) => (
+            <div key={i} className={`msg ${m.role}`}>
+              {m.role === 'assistant' && <span className="who">הסוכן הראשי</span>}
+              {m.steps?.length > 0 && (
+                <ul className="steps" aria-label="מה נעשה">
+                  {m.steps.map((s, j) => (
+                    <li key={j} className={s.ok ? '' : 'bad'}><b>{AGENT[s.agent] || s.agent}</b> {s.label}{s.ok ? '' : ' (נכשל)'}</li>
+                  ))}
+                </ul>
+              )}
+              <div className="bubble">{m.content}</div>
+              {m.pending?.map((p, j) => <PendingCard key={j} action={p} />)}
+            </div>
+          ))}
+          {pending && <div className="msg assistant"><span className="who">הסוכן הראשי</span><div className="bubble typing"><span className="dots" aria-hidden="true"><i /><i /><i /></span>עובד על זה</div></div>}
+          {error && <div className="result err">{error}</div>}
+          <div ref={end} />
+        </div>
+      )}
+      {empty && error && <div className="result err">{error}</div>}
     </section>
   );
 }
