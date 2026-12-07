@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ROLES } from '../../lib/roles.js';
 
 const ADS = ['/ads', '/manage', '/new'];
 export const ADS_TABS = [
@@ -32,10 +33,14 @@ const Icon = {
   ),
 };
 
-const MAIN = [
-  { href: '/', label: 'הסוכן הראשי', short: 'ראשי', icon: Icon.chief, match: (p) => p === '/' },
-  { href: '/ads', label: 'מנהל הקמפיינים', short: 'פרסום', icon: Icon.ads, match: (p) => ADS.includes(p) },
-  { href: '/team', label: 'כל הסוכנים (9)', short: 'סוכנים', icon: Icon.team, match: (p) => p.startsWith('/team') },
+const CHIEF = { href: '/', label: 'סוכן העל', icon: Icon.chief, match: (p) => p === '/' };
+const AGENTS = ROLES.map((r) => {
+  const href = r.screen || `/team/${r.id}`;
+  return { n: r.n, href, label: r.name, match: (p) => (r.screen === '/ads' ? ADS.includes(p) : p === `/team/${r.id}`) };
+});
+const MOBILE = [
+  { href: '/', label: 'סוכן העל', icon: Icon.chief, match: (p) => p === '/' },
+  { href: '/team', label: '9 הסוכנים', icon: Icon.team, match: (p) => p !== '/' },
 ];
 
 function StatusList({ status }) {
@@ -65,24 +70,29 @@ export default function Nav({ status }) {
           <span><b>Wowindow</b><small>מערכת סוכנים</small></span>
         </Link>
         <nav className="agents-nav">
-          {MAIN.map((t) => {
-            const on = t.match(path);
-            return (
-              <div key={t.href} className={`nav-item${on ? ' on' : ''}`}>
-                <Link href={t.href} aria-current={on && path === t.href ? 'page' : undefined}>
-                  {t.icon}
-                  {t.label}
-                </Link>
-                {t.href === '/ads' && on && (
-                  <div className="nav-sub">
-                    {ADS_TABS.map((s) => (
-                      <Link key={s.href} href={s.href} className={path === s.href ? 'on' : ''} aria-current={path === s.href ? 'page' : undefined}>{s.label}</Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          <div className={`nav-item${CHIEF.match(path) ? ' on' : ''}`}>
+            <Link href="/" aria-current={path === '/' ? 'page' : undefined}>{CHIEF.icon}{CHIEF.label}</Link>
+          </div>
+          <div className="nav-tree">
+            <Link href="/team" className={`nav-tree-h${path === '/team' ? ' on' : ''}`}>9 הסוכנים</Link>
+            {AGENTS.map((t) => {
+              const on = t.match(path);
+              return (
+                <div key={t.href} className={`nav-agent${on ? ' on' : ''}`}>
+                  <Link href={t.href} aria-current={on && path === t.href ? 'page' : undefined}>
+                    <i>{t.n}</i>{t.label}
+                  </Link>
+                  {t.href === '/ads' && on && (
+                    <div className="nav-sub">
+                      {ADS_TABS.map((s) => (
+                        <Link key={s.href} href={s.href} className={path === s.href ? 'on' : ''} aria-current={path === s.href ? 'page' : undefined}>{s.label}</Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </nav>
         <StatusList status={status} />
       </aside>
@@ -96,19 +106,19 @@ export default function Nav({ status }) {
         </span>
       </header>
       {inAds && (
-        <nav className="m-sub" aria-label="מנהל הקמפיינים">
+        <nav className="m-sub" aria-label="מנהל קמפיינים ממומנים">
           {ADS_TABS.map((s) => (
             <Link key={s.href} href={s.href} className={path === s.href ? 'on' : ''} aria-current={path === s.href ? 'page' : undefined}>{s.label}</Link>
           ))}
         </nav>
       )}
       <nav className="m-tabs" aria-label="סוכנים">
-        {MAIN.map((t) => {
+        {MOBILE.map((t) => {
           const on = t.match(path);
           return (
             <Link key={t.href} href={t.href} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}>
               {t.icon}
-              <span>{t.short}</span>
+              <span>{t.label}</span>
             </Link>
           );
         })}

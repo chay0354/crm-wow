@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { DEPARTMENTS, ROLES, DEFAULT_BUSINESS } from '../../lib/roles.js';
+import { ROLES, DEFAULT_BUSINESS } from '../../lib/roles.js';
 import { PIPELINES } from '../../lib/pipelines.js';
 import { roleByN } from '../../lib/roles.js';
 import { aiConfig } from '../../lib/openai.js';
@@ -23,13 +23,25 @@ export default function TeamPage() {
     <main className="wrap">
       <header className="header">
         <div>
-          <h1>הסוכנים</h1>
-          <p className="lead">{ROLES.length} סוכנים ב־{DEPARTMENTS.length} קבוצות. כל סוכן מכין עבודה ומחזיר אותה אליך; מה ששולח הודעה, מוציא כסף או מתחייב — מסומן לאישור שלך.</p>
+          <h1>9 הסוכנים</h1>
+          <p className="lead">סוכן העל מפעיל את כולם, ואפשר גם לפתוח כל סוכן ישירות. כל סוכן מכין עבודה ומחזיר אותה אליך; מה ששולח הודעה, מוציא כסף או מתחייב — מסומן לאישור שלך.</p>
         </div>
       </header>
       {!aiReady && <p className="note">חסר מפתח OpenAI. מוסיפים ב־Vercel משתנה בשם OPENAI_API_KEY ועושים Redeploy.</p>}
 
       <BusinessProfile fallback={DEFAULT_BUSINESS} />
+
+
+      <div className="agents9">
+        {ROLES.map((r) => (
+          <Link key={r.id} href={`/team/${r.id}`} className="role-card">
+            <span className="role-n">{r.n}</span>
+            <b>{r.name}</b>
+            <span className="role-does">{r.does}</span>
+            <RoleTags role={r} />
+          </Link>
+        ))}
+      </div>
 
       <section className="stack" aria-labelledby="flows-h">
         <h2 id="flows-h" className="sec-h">תהליכים — כמה סוכנים ברצף</h2>
@@ -43,28 +55,6 @@ export default function TeamPage() {
           ))}
         </div>
       </section>
-
-      {DEPARTMENTS.map((d, i) => (
-        <section key={d.id} id={d.id} className="dept" aria-labelledby={`d-${d.id}`}>
-          <div className="dept-head">
-            <span className="dept-n">{i + 1}</span>
-            <div>
-              <h2 id={`d-${d.id}`}>{d.name}</h2>
-              <p className="sub">{d.blurb}</p>
-            </div>
-          </div>
-          <div className="role-grid">
-            {d.roles.map((r) => (
-              <Link key={r.id} href={`/team/${r.id}`} className="role-card">
-                <span className="role-n">{r.n}</span>
-                <b>{r.name}</b>
-                <span className="role-does">{r.does}</span>
-                <RoleTags role={r} />
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
     </main>
   );
 }

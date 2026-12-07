@@ -5,7 +5,7 @@ import { aiConfig } from '../lib/openai.js';
 
 export const metadata = {
   title: 'Wowindow – מערכת סוכנים',
-  description: 'הסוכן הראשי ו־9 הסוכנים של Wowindow',
+  description: 'סוכן העל ו־9 הסוכנים של Wowindow',
   robots: { index: false, follow: false },
 };
 

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { roleById, DEPARTMENTS } from '../../../lib/roles.js';
+import { roleById } from '../../../lib/roles.js';
 import { aiConfig } from '../../../lib/openai.js';
 import RoleRunner from '../../components/RoleRunner.js';
 
@@ -16,12 +16,11 @@ export async function generateMetadata({ params }) {
 export default async function RolePage({ params }) {
   const role = roleById((await params).role);
   if (!role) notFound();
-  const dept = DEPARTMENTS.find((d) => d.id === role.dept);
   const aiReady = Boolean(aiConfig().key);
   return (
     <main className="wrap">
       <nav className="crumbs" aria-label="מיקום">
-        <Link href="/team">הסוכנים</Link><span aria-hidden="true">›</span><Link href={`/team#${dept.id}`}>{dept.name}</Link>
+        <Link href="/">סוכן העל</Link><span aria-hidden="true">›</span><Link href="/team">9 הסוכנים</Link>
       </nav>
       <header className="header">
         <div>

@@ -61,11 +61,11 @@ export default function ChiefChat({ aiReady }) {
         {empty ? (
           <>
             <h1 id="chief-h">מה צריך היום?</h1>
-            <p>הסוכן הראשי מנהל 9 סוכנים — מהפנייה בוואטסאפ, דרך הצעת המחיר והשיבוץ ועד הגבייה, וגם רווחיות ופרסום. מה ששולח, מוציא כסף או מתחייב מחכה לאישור שלך.</p>
+            <p>סוכן העל מנהל את 9 הסוכנים — מהפנייה בוואטסאפ, הצעת מחיר, שיבוץ וגבייה ועד רווחיות ופרסום — ומחזיר תשובה אחת. מה ששולח, מוציא כסף או מתחייב מחכה לאישור שלך.</p>
           </>
         ) : (
           <>
-            <h1 id="chief-h" className="chief-title">הסוכן הראשי</h1>
+            <h1 id="chief-h" className="chief-title">סוכן העל</h1>
             <button type="button" className="link" onClick={() => { if (window.confirm('לנקות את השיחה?')) setMessages([]); }}>שיחה חדשה</button>
           </>
         )}
@@ -77,7 +77,7 @@ export default function ChiefChat({ aiReady }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
-          placeholder={aiReady ? 'למשל: איזה קמפיין מביא לידים הכי זולים?' : 'הסוכן הראשי צריך מפתח OpenAI כדי לענות'}
+          placeholder={aiReady ? 'למשל: איזה קמפיין מביא לידים הכי זולים?' : 'סוכן העל צריך מפתח OpenAI כדי לענות'}
           disabled={!aiReady}
           maxLength={4000}
           aria-label="הודעה לסוכן הראשי"
@@ -101,7 +101,7 @@ export default function ChiefChat({ aiReady }) {
         <div className="chat" aria-live="polite">
           {messages.map((m, i) => (
             <div key={i} className={`msg ${m.role}`}>
-              {m.role === 'assistant' && <span className="who">הסוכן הראשי</span>}
+              {m.role === 'assistant' && <span className="who">סוכן העל</span>}
               {m.steps?.length > 0 && (
                 <ul className="steps" aria-label="מה נעשה">
                   {m.steps.map((s, j) => (
@@ -113,7 +113,7 @@ export default function ChiefChat({ aiReady }) {
               {m.pending?.map((p, j) => <PendingCard key={j} action={p} />)}
             </div>
           ))}
-          {pending && <div className="msg assistant"><span className="who">הסוכן הראשי</span><div className="bubble typing"><span className="dots" aria-hidden="true"><i /><i /><i /></span>עובד על זה</div></div>}
+          {pending && <div className="msg assistant"><span className="who">סוכן העל</span><div className="bubble typing"><span className="dots" aria-hidden="true"><i /><i /><i /></span>עובד על זה</div></div>}
           {error && <div className="result err">{error}</div>}
           <div ref={end} />
         </div>
