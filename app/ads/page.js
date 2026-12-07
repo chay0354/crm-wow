@@ -4,7 +4,7 @@ import { buildProposals } from '../../lib/noa.js';
 import ProposalCard from '../components/ProposalCard.js';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'סוכן הפרסום – Wowindow' };
+export const metadata = { title: 'מנהל הקמפיינים – Wowindow' };
 
 const ils = (n, digits = 0) =>
   n === null || n === undefined ? '—' : `₪${Number(n).toLocaleString('he-IL', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
@@ -25,7 +25,7 @@ const ACCOUNT_STATUS = { 1: ['חשבון פעיל', 'ok'], 2: ['חשבון מו�
 function Setup({ missing }) {
   return (
     <main className="setup">
-      <h1>סוכן הפרסום עוד לא מחובר ל־Meta</h1>
+      <h1>מנהל הקמפיינים עוד לא מחובר ל־Meta</h1>
       <p>חסרים משתני הסביבה האלה. מוסיפים אותם ב־Vercel ← Project ← Settings ← Environment Variables, ואז Redeploy:</p>
       <ul>
         {missing.map((m) => (

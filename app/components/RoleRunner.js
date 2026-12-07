@@ -74,7 +74,7 @@ export default function RoleRunner({ role, aiReady }) {
         </div>
         <div className="submit-row">
           <button className="btn primary" disabled={!aiReady || pending}>
-            {pending ? (role.mode === 'web' ? 'מחפש ברשת וכותב… (עד 2 דקות)' : 'עובד על זה…') : `הפעל את ${role.name}`}
+            {pending ? 'עובד על זה…' : `הפעל את ${role.name}`}
           </button>
           {error && <div className="result err">{error}</div>}
         </div>
@@ -91,7 +91,7 @@ export default function RoleRunner({ role, aiReady }) {
             ))}
           </div>
         )}
-        {pending && !current && <div className="concepts-empty"><h2>עובד על זה</h2><p>{role.mode === 'web' ? 'מחפש מידע ברשת ואז מסכם. זה לוקח עד שתי דקות.' : 'בדרך כלל פחות מדקה.'}</p></div>}
+        {pending && !current && <div className="concepts-empty"><h2>עובד על זה</h2><p>בדרך כלל פחות מדקה.</p></div>}
         {current ? (
           <div className="panel"><RoleOutput output={current.output} /></div>
         ) : !pending && (

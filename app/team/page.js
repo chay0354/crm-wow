@@ -6,13 +6,12 @@ import { aiConfig } from '../../lib/openai.js';
 import BusinessProfile from '../components/BusinessProfile.js';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'הצוות – 50 תפקידים – Wowindow' };
+export const metadata = { title: '9 הסוכנים – Wowindow' };
 
 function RoleTags({ role }) {
   return (
     <span className="tags">
       {role.screen && <span className="tag ok">מסך מלא</span>}
-      {role.mode === 'web' && <span className="tag">חיפוש ברשת</span>}
       {role.meta && <span className="tag">נתוני Meta</span>}
     </span>
   );
@@ -24,8 +23,8 @@ export default function TeamPage() {
     <main className="wrap">
       <header className="header">
         <div>
-          <h1>הצוות</h1>
-          <p className="lead">{ROLES.length} תפקידי AI ב־{DEPARTMENTS.length} מחלקות. כל תפקיד מכין עבודה ומחזיר אותה אליך; מה ששולח הודעה, מוציא כסף או מתחייב — מסומן לאישור שלך.</p>
+          <h1>הסוכנים</h1>
+          <p className="lead">{ROLES.length} סוכנים ב־{DEPARTMENTS.length} קבוצות. כל סוכן מכין עבודה ומחזיר אותה אליך; מה ששולח הודעה, מוציא כסף או מתחייב — מסומן לאישור שלך.</p>
         </div>
       </header>
       {!aiReady && <p className="note">חסר מפתח OpenAI. מוסיפים ב־Vercel משתנה בשם OPENAI_API_KEY ועושים Redeploy.</p>}

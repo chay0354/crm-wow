@@ -5,12 +5,12 @@ import { aiConfig } from '../../../lib/openai.js';
 import RoleRunner from '../../components/RoleRunner.js';
 
 export const dynamic = 'force-dynamic';
-// Roles that search the web can take up to two minutes; server actions on this page share this limit.
+// An agent run can take up to a minute or two; server actions on this page share this limit.
 export const maxDuration = 300;
 
 export async function generateMetadata({ params }) {
   const role = roleById((await params).role);
-  return { title: role ? `${role.name} – Wowindow` : 'הצוות – Wowindow' };
+  return { title: role ? `${role.name} – Wowindow` : 'הסוכנים – Wowindow' };
 }
 
 export default async function RolePage({ params }) {
@@ -21,7 +21,7 @@ export default async function RolePage({ params }) {
   return (
     <main className="wrap">
       <nav className="crumbs" aria-label="מיקום">
-        <Link href="/team">הצוות</Link><span aria-hidden="true">›</span><Link href={`/team#${dept.id}`}>{dept.name}</Link>
+        <Link href="/team">הסוכנים</Link><span aria-hidden="true">›</span><Link href={`/team#${dept.id}`}>{dept.name}</Link>
       </nav>
       <header className="header">
         <div>

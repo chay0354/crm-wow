@@ -19,7 +19,7 @@ export default async function FlowPage({ params }) {
   const steps = flow.steps.map((n) => roleByN(n)).map(({ n, id, name, does }) => ({ n, id, name, does }));
   return (
     <main className="wrap narrow">
-      <nav className="crumbs" aria-label="מיקום"><Link href="/team">הצוות</Link><span aria-hidden="true">›</span><span>תהליכים</span></nav>
+      <nav className="crumbs" aria-label="מיקום"><Link href="/team">הסוכנים</Link><span aria-hidden="true">›</span><span>תהליכים</span></nav>
       <header className="header">
         <div>
           <h1>{flow.name}</h1>

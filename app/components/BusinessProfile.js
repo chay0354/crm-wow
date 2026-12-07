@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { BUSINESS_KEY } from './RoleOutput.js';
 
-// One short description of the business that every role reads. Kept in this browser, shared with the creative screen.
+// One short description of the business that every agent reads. Kept in this browser.
 export default function BusinessProfile({ fallback }) {
   const [text, setText] = useState('');
   const [saved, setSaved] = useState(false);

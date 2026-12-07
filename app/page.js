@@ -5,7 +5,7 @@ import { buildProposals } from '../lib/noa.js';
 import { checkReadiness } from '../lib/readiness.js';
 import { aiConfig } from '../lib/openai.js';
 import ChiefChat from './components/ChiefChat.js';
-import { DEPARTMENTS, ROLES, roleByN } from '../lib/roles.js';
+import { DEPARTMENTS, roleByN } from '../lib/roles.js';
 import { PIPELINES } from '../lib/pipelines.js';
 
 export const dynamic = 'force-dynamic';
@@ -36,10 +36,10 @@ export default async function Home() {
     <main className="wrap home">
       <ChiefChat aiReady={aiReady} />
 
-      <aside className="rail" aria-label="הסוכנים">
+      <aside className="rail" aria-label="פרסום ותהליכים">
         <section className="agent" aria-labelledby="ads-h">
           <div className="agent-top">
-            <h2 id="ads-h"><Link href="/ads">סוכן הפרסום</Link></h2>
+            <h2 id="ads-h"><Link href="/ads">מנהל הקמפיינים</Link></h2>
             <Status tone={dash ? 'ok' : 'warn'}>{dash ? (cfg.mock ? 'דמו' : 'מחובר') : metaReady ? 'שגיאה בחיבור' : 'לא מחובר'}</Status>
           </div>
           <p className="agent-role">עוקב אחרי הקמפיינים ב־Meta, מציע שינויי תקציב והשהיות, ויוצר קמפיינים חדשים.</p>
@@ -62,58 +62,36 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="agent" aria-labelledby="cr-h">
-          <div className="agent-top">
-            <h2 id="cr-h"><Link href="/creative">סוכן הקריאייטיב</Link></h2>
-            <Status tone={aiReady ? 'ok' : 'warn'}>{aiReady ? 'מוכן' : 'חסר מפתח'}</Status>
-          </div>
-          <p className="agent-role">כותב מודעות בעברית לפי בריף, מכין תמונה לכל מודעה, ומעלה לקמפיין רק אחרי שתאשר.</p>
-          <ol className="flow">
-            <li><b>בריף</b> מה מפרסמים ולמי</li>
-            <li><b>מודעות</b> 2 עד 4 כיוונים שונים, עם תמונה</li>
-            <li><b>העלאה</b> לקבוצה קיימת או לקמפיין חדש ומושהה</li>
-          </ol>
-          <div className="agent-links">
-            <Link href="/creative" className="chip">לכתיבת מודעות</Link>
-          </div>
-        </section>
-
-        <section className="agent" aria-labelledby="ld-h">
-          <div className="agent-top">
-            <h2 id="ld-h"><Link href="/leads">צייד הלידים</Link></h2>
-            <Status tone={aiReady ? 'ok' : 'warn'}>{aiReady ? 'מוכן' : 'חסר מפתח'}</Status>
-          </div>
-          <p className="agent-role">מחפש ברשת עסקים שיכולים להיות לקוחות שלך, עם טלפון, אתר ונימוק למה כל אחד מתאים, ומנסח פנייה ראשונה.</p>
-          <div className="agent-links">
-            <Link href="/leads" className="chip">לחיפוש לידים</Link>
-          </div>
-        </section>
+        {PIPELINES.map((p) => (
+          <Link key={p.id} href={`/team/flow/${p.id}`} className="flow-card">
+            <b>{p.name}</b>
+            <span className="sub">{p.blurb}</span>
+            <span className="chain">{p.steps.map((n) => roleByN(n).name).join(' ← ')}</span>
+          </Link>
+        ))}
       </aside>
       <section className="team-sum" aria-labelledby="team-h">
         <div className="team-sum-head">
           <div>
-            <h2 id="team-h">כל הצוות</h2>
-            <p className="sub">הסוכן הראשי מנהל {ROLES.length} תפקידים ב־{DEPARTMENTS.length} מחלקות. אפשר לבקש ממנו כאן, או להפעיל כל תפקיד ישירות.</p>
+            <h2 id="team-h">9 הסוכנים</h2>
+            <p className="sub">הסוכן הראשי מפעיל אותם בשבילך. אפשר גם לפתוח כל סוכן ישירות.</p>
           </div>
-          <Link href="/team" className="chip go">לכל 50 התפקידים ←</Link>
+          <Link href="/team" className="chip go">לכל הסוכנים ←</Link>
         </div>
-        <div className="dept-sum">
-          {DEPARTMENTS.map((d, i) => (
-            <Link key={d.id} href={`/team#${d.id}`} className="ds">
-              <span className="ds-top"><span className="dept-n">{i + 1}</span><b>{d.name}</b></span>
-              <span className="ds-roles">{d.roles.map((r) => r.name).join(' · ')}</span>
-              <span className="ds-count">{d.roles.length} תפקידים{d.roles.some((r) => r.screen) ? ' · כולל מסך מלא' : ''}</span>
-            </Link>
-          ))}
-        </div>
-        <div className="flow-cards">
-          {PIPELINES.map((p) => (
-            <Link key={p.id} href={`/team/flow/${p.id}`} className="flow-card">
-              <b>{p.name}</b>
-              <span className="chain">{p.steps.map((n) => roleByN(n).name).join(' ← ')}</span>
-            </Link>
-          ))}
-        </div>
+        {DEPARTMENTS.map((d) => (
+          <div key={d.id} className="grp">
+            <h3 className="grp-h">{d.name} <span className="sub">{d.blurb}</span></h3>
+            <div className="role-grid">
+              {d.roles.map((r) => (
+                <Link key={r.id} href={r.screen || `/team/${r.id}`} className="role-card">
+                  <span className="role-n">{r.n}</span>
+                  <b>{r.name}</b>
+                  <span className="role-does">{r.does}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
     </main>
   );

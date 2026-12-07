@@ -27,23 +27,15 @@ const Icon = {
   ads: (
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16.5h14M5.5 13.5v-4M10 13.5v-9M14.5 13.5v-6" /></svg>
   ),
-  creative: (
-    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3-8.5 8.5-4 1 1-4z M11.5 5.5l3 3" /></svg>
-  ),
   team: (
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="7" r="2.6" /><circle cx="14" cy="8" r="2.1" /><path d="M2.5 16.5c.6-3 2.4-4.6 4.5-4.6s3.9 1.6 4.5 4.6M11.8 12.6c.7-.5 1.4-.8 2.2-.8 1.8 0 3.1 1.4 3.5 4.7" /></svg>
-  ),
-  leads: (
-    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /><circle cx="10" cy="10" r="2.2" /><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" /></svg>
   ),
 };
 
 const MAIN = [
   { href: '/', label: 'הסוכן הראשי', short: 'ראשי', icon: Icon.chief, match: (p) => p === '/' },
-  { href: '/ads', label: 'סוכן הפרסום', short: 'פרסום', icon: Icon.ads, match: (p) => ADS.includes(p) },
-  { href: '/creative', label: 'סוכן הקריאייטיב', short: 'קריאייטיב', icon: Icon.creative, match: (p) => p === '/creative' },
-  { href: '/leads', label: 'צייד הלידים', short: 'לידים', icon: Icon.leads, match: (p) => p === '/leads' },
-  { href: '/team', label: 'כל הצוות (50)', short: 'צוות', icon: Icon.team, match: (p) => p.startsWith('/team') },
+  { href: '/ads', label: 'מנהל הקמפיינים', short: 'פרסום', icon: Icon.ads, match: (p) => ADS.includes(p) },
+  { href: '/team', label: 'כל הסוכנים (9)', short: 'סוכנים', icon: Icon.team, match: (p) => p.startsWith('/team') },
 ];
 
 function StatusList({ status }) {
@@ -104,7 +96,7 @@ export default function Nav({ status }) {
         </span>
       </header>
       {inAds && (
-        <nav className="m-sub" aria-label="סוכן הפרסום">
+        <nav className="m-sub" aria-label="מנהל הקמפיינים">
           {ADS_TABS.map((s) => (
             <Link key={s.href} href={s.href} className={path === s.href ? 'on' : ''} aria-current={path === s.href ? 'page' : undefined}>{s.label}</Link>
           ))}
