@@ -30,12 +30,16 @@ const Icon = {
   creative: (
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3-8.5 8.5-4 1 1-4z M11.5 5.5l3 3" /></svg>
   ),
+  leads: (
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" /><circle cx="10" cy="10" r="2.2" /><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" /></svg>
+  ),
 };
 
 const MAIN = [
   { href: '/', label: 'הסוכן הראשי', short: 'ראשי', icon: Icon.chief, match: (p) => p === '/' },
   { href: '/ads', label: 'סוכן הפרסום', short: 'פרסום', icon: Icon.ads, match: (p) => ADS.includes(p) },
   { href: '/creative', label: 'סוכן הקריאייטיב', short: 'קריאייטיב', icon: Icon.creative, match: (p) => p === '/creative' },
+  { href: '/leads', label: 'צייד הלידים', short: 'לידים', icon: Icon.leads, match: (p) => p === '/leads' },
 ];
 
 function StatusList({ status }) {

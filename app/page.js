@@ -75,6 +75,17 @@ export default async function Home() {
             <Link href="/creative" className="chip">לכתיבת מודעות</Link>
           </div>
         </section>
+
+        <section className="agent" aria-labelledby="ld-h">
+          <div className="agent-top">
+            <h2 id="ld-h"><Link href="/leads">צייד הלידים</Link></h2>
+            <Status tone={aiReady ? 'ok' : 'warn'}>{aiReady ? 'מוכן' : 'חסר מפתח'}</Status>
+          </div>
+          <p className="agent-role">מחפש ברשת עסקים שיכולים להיות לקוחות שלך, עם טלפון, אתר ונימוק למה כל אחד מתאים, ומנסח פנייה ראשונה.</p>
+          <div className="agent-links">
+            <Link href="/leads" className="chip">לחיפוש לידים</Link>
+          </div>
+        </section>
       </aside>
     </main>
   );
