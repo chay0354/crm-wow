@@ -5,6 +5,8 @@ import { buildProposals } from '../lib/noa.js';
 import { checkReadiness } from '../lib/readiness.js';
 import { aiConfig } from '../lib/openai.js';
 import ChiefChat from './components/ChiefChat.js';
+import { DEPARTMENTS, ROLES, roleByN } from '../lib/roles.js';
+import { PIPELINES } from '../lib/pipelines.js';
 
 export const dynamic = 'force-dynamic';
 // The chief may run several agents in one answer; server actions on this page share this limit.
@@ -87,6 +89,32 @@ export default async function Home() {
           </div>
         </section>
       </aside>
+      <section className="team-sum" aria-labelledby="team-h">
+        <div className="team-sum-head">
+          <div>
+            <h2 id="team-h">כל הצוות</h2>
+            <p className="sub">הסוכן הראשי מנהל {ROLES.length} תפקידים ב־{DEPARTMENTS.length} מחלקות. אפשר לבקש ממנו כאן, או להפעיל כל תפקיד ישירות.</p>
+          </div>
+          <Link href="/team" className="chip go">לכל 50 התפקידים ←</Link>
+        </div>
+        <div className="dept-sum">
+          {DEPARTMENTS.map((d, i) => (
+            <Link key={d.id} href={`/team#${d.id}`} className="ds">
+              <span className="ds-top"><span className="dept-n">{i + 1}</span><b>{d.name}</b></span>
+              <span className="ds-roles">{d.roles.map((r) => r.name).join(' · ')}</span>
+              <span className="ds-count">{d.roles.length} תפקידים{d.roles.some((r) => r.screen) ? ' · כולל מסך מלא' : ''}</span>
+            </Link>
+          ))}
+        </div>
+        <div className="flow-cards">
+          {PIPELINES.map((p) => (
+            <Link key={p.id} href={`/team/flow/${p.id}`} className="flow-card">
+              <b>{p.name}</b>
+              <span className="chain">{p.steps.map((n) => roleByN(n).name).join(' ← ')}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
