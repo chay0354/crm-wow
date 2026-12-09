@@ -31,7 +31,7 @@ function dataUrlToFile(url) {
 }
 
 export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget }) {
-  const [brief, setBrief] = useState({ business: '', offer: '', audience: '', tone: 'pro', objective: 'OUTCOME_TRAFFIC', count: 3, link: '' });
+  const [brief, setBrief] = useState({ business: '', offer: '', audience: '', tone: 'pro', objective: 'OUTCOME_TRAFFIC', link: '' });
   const [concepts, setConcepts] = useState([]);
   const a = useAction();
 
@@ -47,7 +47,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
   useEffect(() => {
     try {
       const saved = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length) setConcepts(saved);
+      if (Array.isArray(saved) && saved.length) setConcepts(saved.slice(0, 1));
     } catch {}
     restored.current = true;
   }, []);
@@ -74,10 +74,10 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
           e.preventDefault();
           try { window.localStorage.setItem(BUSINESS_KEY, brief.business); } catch {}
           a.go(async () => {
-            const r = await callAI('concepts', brief);
+            const r = await callAI('concepts', { ...brief, count: 1 });
             if (r.ok) {
-              setConcepts(r.concepts.map((c, i) => ({ ...c, key: `${Date.now()}-${i}`, link: brief.link })));
-              return { ok: true, message: `נוצרו ${r.concepts.length} מודעות. התמונות נוצרות עכשיו.` };
+              setConcepts(r.concepts.slice(0, 1).map((c, i) => ({ ...c, key: `${Date.now()}-${i}`, link: brief.link })));
+              return { ok: true, message: 'נוצרה מודעה אחת. התמונה נוצרת עכשיו.' };
             }
             return r;
           });
@@ -97,7 +97,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
             <span>קהל (לא חובה)</span>
             <input value={brief.audience} onChange={set('audience')} maxLength={600} placeholder="למשל: בעלי בתים ומשרדים במרכז" />
           </label>
-          <div className="fields three">
+          <div className="fields two">
             <label className="field">
               <span>טון</span>
               <select value={brief.tone} onChange={set('tone')}>
@@ -110,12 +110,6 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
                 {OBJECTIVES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
               </select>
             </label>
-            <label className="field">
-              <span>כמה מודעות</span>
-              <select value={brief.count} onChange={set('count')}>
-                {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
           </div>
           <label className="field">
             <span>כתובת האתר שהמודעות יובילו אליה</span>
@@ -123,7 +117,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
           </label>
         </div>
         <div className="submit-row">
-          <button className="btn primary big" disabled={!aiReady || a.pending}>{a.pending ? 'הסוכן כותב…' : 'צור מודעות ותמונות'}</button>
+          <button className="btn primary big" disabled={!aiReady || a.pending}>{a.pending ? 'הסוכן כותב…' : 'צור מודעה ותמונה'}</button>
           <Result result={a.result} />
         </div>
       </form>
@@ -131,7 +125,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
       <div className="concepts">
         {concepts.length === 0 && (
           <div className="concepts-empty">
-            <h2>המודעות יופיעו כאן</h2>
+            <h2>המודעה תופיע כאן</h2>
           </div>
         )}
       {concepts.map((c, i) => (
