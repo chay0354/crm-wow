@@ -12,9 +12,9 @@ export async function generateConcepts(input) {
   if (!aiConfig().key) return noKey();
   if (!clip(input?.offer, 10)) return { ok: false, message: 'כתוב מה מפרסמים.' };
   try {
-    const concepts = await writeConcepts(input);
+    const concepts = await writeConcepts({ ...input, count: 1 });
     if (!concepts.length) return { ok: false, message: 'לא התקבלו קונספטים. נסה שוב.' };
-    return { ok: true, concepts };
+    return { ok: true, concepts: concepts.slice(0, 1) };
   } catch (err) {
     return { ok: false, message: explainAIError(err, 'noa_creative_failed') };
   }
