@@ -5,6 +5,7 @@ import { callAI } from '../../lib/ai-client.js';
 import { addAd, createCampaign } from '../manage-actions.js';
 import { Result, useAction } from './Controls.js';
 import { CTA_LABELS } from './AdFields.js';
+import { DEFAULT_BUSINESS } from '../../lib/roles.js';
 
 const TONES = [
   ['pro', 'מקצועי ואמין'],
@@ -37,7 +38,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(BUSINESS_KEY);
-      if (saved) setBrief((b) => ({ ...b, business: saved }));
+      setBrief((b) => ({ ...b, business: saved || DEFAULT_BUSINESS, link: b.link || 'https://wowindow.com' }));
     } catch {}
   }, []);
 
@@ -86,15 +87,15 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
         <div className="fields">
           <label className="field">
             <span>על העסק (נשמר בדפדפן לפעם הבאה)</span>
-            <textarea rows={2} value={brief.business} onChange={set('business')} maxLength={1500} placeholder="למשל: Wowindow, חלונות ודלתות אלומיניום בהתאמה אישית, ייצור והתקנה בכל הארץ." />
+            <textarea rows={2} value={brief.business} onChange={set('business')} maxLength={1500} placeholder="למשל: Wowindow, ניקוי חלונות במים מטוהרים לבתים, משרדים ובניינים." />
           </label>
           <label className="field">
             <span>מה מפרסמים עכשיו</span>
-            <textarea rows={3} required value={brief.offer} onChange={set('offer')} maxLength={1500} placeholder="מוצר, שירות או מבצע. כל פרט אמיתי שכדאי להזכיר: זמני התקנה, אחריות, מחיר אם רוצים לציין." />
+            <textarea rows={3} required value={brief.offer} onChange={set('offer')} maxLength={1500} placeholder="שירות או מבצע. פרטים אמיתיים שכדאי להזכיר: מחיר, אזור, זמינות, הנחה." />
           </label>
           <label className="field">
             <span>קהל (לא חובה)</span>
-            <input value={brief.audience} onChange={set('audience')} maxLength={600} placeholder="למשל: בעלי דירות שמשפצים, אזור המרכז" />
+            <input value={brief.audience} onChange={set('audience')} maxLength={600} placeholder="למשל: בעלי בתים ומשרדים במרכז" />
           </label>
           <div className="fields three">
             <label className="field">

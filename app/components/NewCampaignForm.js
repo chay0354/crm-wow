@@ -36,7 +36,7 @@ export function NewCampaignForm({ disabled, maxBudget }) {
         <div className="fields two">
           <label className="field">
             <span>שם הקמפיין</span>
-            <input name="name" required maxLength={200} placeholder="למשל: חלונות אלומיניום, דצמבר" />
+            <input name="name" required maxLength={200} placeholder="למשל: ניקוי חלונות לבתים, דצמבר" />
           </label>
           <label className="field">
             <span>תקציב יומי (₪)</span>

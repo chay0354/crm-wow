@@ -48,7 +48,7 @@ export default function AdFields({ initial = {}, imageRequired, pageNote }) {
       <div className="fields">
         <label className="field">
           <span>טקסט ראשי</span>
-          <textarea name="message" rows={4} required value={message} onChange={(e) => setMessage(e.target.value)} placeholder="מה הלקוח צריך לדעת? למשל: חלונות אלומיניום בהתאמה אישית, התקנה תוך 14 יום." />
+          <textarea name="message" rows={4} required value={message} onChange={(e) => setMessage(e.target.value)} placeholder="מה הלקוח צריך לדעת? למשל: חלונות מבריקים בלי סימנים, ניקוי במים מטוהרים." />
         </label>
         <label className="field">
           <span>כותרת</span>
