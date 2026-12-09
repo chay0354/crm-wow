@@ -2,7 +2,7 @@
 
 // Store changes, made only by the owner from the /store screen.
 import { revalidatePath } from 'next/cache';
-import { ORDER_STATUSES, setOrderStatus, setCouponActive, payCommissions } from '../lib/store.js';
+import { ORDER_STATUSES, setOrderStatus, setCouponActive, payCommissions, updateProduct, createProduct, createCoupon, updateCoupon } from '../lib/store.js';
 
 function audit(action, detail) {
   console.log(JSON.stringify({ audit: 'noa_store', action, ...detail, at: new Date().toISOString() }));
@@ -36,4 +36,14 @@ export async function markCommissionsPaid(code) {
     revalidatePath('/store');
     return { ok: true, message: paid ? `סומנו ${paid} עמלות כשולמו.` : 'אין עמלות פתוחות.' };
   } catch (err) { return fail(err); }
+}
+
+export async function saveProduct(id, patch) {
+  try { await updateProduct(id,patch); audit('product_update',{id}); revalidatePath('/store'); return {ok:true,message:'המוצר עודכן'}; } catch(err){return fail(err);}
+}
+export async function addProduct(body) {
+  try { await createProduct(body); audit('product_create',{id:body.id}); revalidatePath('/store'); return {ok:true,message:'המוצר נוצר'}; } catch(err){return fail(err);}
+}
+export async function saveCoupon(code,body) {
+  try { if(code) await updateCoupon(code,body); else await createCoupon(body); revalidatePath('/store'); return {ok:true,message:'הקופון נשמר'}; } catch(err){return fail(err);}
 }
