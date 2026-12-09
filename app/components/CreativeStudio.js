@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { generateConcepts, generateImage, createImage } from '../creative-actions.js';
+import { callAI } from '../../lib/ai-client.js';
 import { addAd, createCampaign } from '../manage-actions.js';
 import { Result, useAction } from './Controls.js';
 import { CTA_LABELS } from './AdFields.js';
@@ -18,6 +18,7 @@ const OBJECTIVES = [
   ['OUTCOME_AWARENESS', 'חשיפה'],
 ];
 const BUSINESS_KEY = 'noa.creative.business';
+const DRAFT_KEY = 'noa.creative.draft';
 
 function dataUrlToFile(url) {
   const [head, b64] = url.split(',');
@@ -40,6 +41,20 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
     } catch {}
   }, []);
 
+  // Keep the ads and their images if the page reloads (phones reload tabs left in the background).
+  const restored = useRef(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length) setConcepts(saved);
+    } catch {}
+    restored.current = true;
+  }, []);
+  useEffect(() => {
+    if (!restored.current) return;
+    try { window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(concepts)); } catch {}
+  }, [concepts]);
+
   const set = (k) => (e) => setBrief((b) => ({ ...b, [k]: e.target.value }));
 
   const [mode, setMode] = useState('ads');
@@ -58,7 +73,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
           e.preventDefault();
           try { window.localStorage.setItem(BUSINESS_KEY, brief.business); } catch {}
           a.go(async () => {
-            const r = await generateConcepts(brief);
+            const r = await callAI('concepts', brief);
             if (r.ok) {
               setConcepts(r.concepts.map((c, i) => ({ ...c, key: `${Date.now()}-${i}`, link: brief.link })));
               return { ok: true, message: `נוצרו ${r.concepts.length} מודעות. התמונות נוצרות עכשיו.` };
@@ -159,7 +174,7 @@ function ImageMaker({ aiReady, business }) {
   const set = (k) => (e) => setReq((r) => ({ ...r, [k]: e.target.value }));
 
   const run = () => a.go(async () => {
-    const r = await createImage({ ...req, business });
+    const r = await callAI('freeImage', { ...req, business });
     if (!r.ok) return r;
     setImages((list) => [{ key: Date.now(), src: r.image, ...req }, ...list]);
     return { ok: true, message: 'מוכן.' };
@@ -226,7 +241,7 @@ function ConceptCard({ index, concept: c, brief, adsets, aiReady, canPublish, ma
 
   const makeImg = () =>
     img.go(async () => {
-      const r = await generateImage(c.imagePrompt);
+      const r = await callAI('image', c.imagePrompt);
       if (r.ok) {
         onChange({ image: r.image });
         return null;

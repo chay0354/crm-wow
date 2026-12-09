@@ -18,10 +18,22 @@ export function useHandoff() {
   };
 }
 
-export default function RoleOutput({ output, compact = false }) {
+export default function RoleOutput({ output: raw, compact = false }) {
   const [copied, setCopied] = useState(false);
   const handoff = useHandoff();
-  if (!output) return null;
+  if (!raw) return null;
+  // Saved results can be from an older version; fill any missing list so the screen never crashes.
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const output = {
+    ...raw,
+    summary: raw.summary || '',
+    sections: arr(raw.sections).map((s) => ({ ...s, items: arr(s?.items) })),
+    actions: arr(raw.actions),
+    questions: arr(raw.questions),
+    handoff: arr(raw.handoff),
+    sources: arr(raw.sources),
+    table: raw.table && arr(raw.table.columns).length ? { ...raw.table, rows: arr(raw.table.rows).map(arr) } : null,
+  };
   const approvals = output.actions.filter((a) => a.needsApproval);
   const internal = output.actions.filter((a) => !a.needsApproval);
 

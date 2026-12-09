@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
+import { usePending } from './Controls.js';
 import { approveProposal } from '../actions.js';
 
 const KIND = {
@@ -12,7 +13,7 @@ const KIND = {
 const keyOf = (p) => `noa-dismiss:${p.entityId}:${p.kind}:${p.proposedMinor ?? ''}`;
 
 export default function ProposalCard({ proposal, allowWrites }) {
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = usePending();
   const [result, setResult] = useState(null);
   const [hidden, setHidden] = useState(false);
 
@@ -28,7 +29,9 @@ export default function ProposalCard({ proposal, allowWrites }) {
   function approve() {
     const verb = proposal.kind === 'pause' ? 'להשהות' : 'לשנות את התקציב';
     if (!window.confirm(`${verb} ב־Meta עכשיו?\n\n${proposal.title}`)) return;
-    startTransition(async () => setResult(await approveProposal(proposal)));
+    startTransition(async () => {
+      try { setResult(await approveProposal(proposal)); } catch { setResult({ ok: false, message: 'החיבור נקטע. רענן את הדף ונסה שוב.' }); }
+    });
   }
 
   function dismiss() {

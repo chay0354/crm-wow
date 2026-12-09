@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { generateImage } from '../creative-actions.js';
+import { callAI } from '../../lib/ai-client.js';
 
 export const CTA_LABELS = {
   LEARN_MORE: 'מידע נוסף',
@@ -32,7 +32,7 @@ export default function AdFields({ initial = {}, imageRequired, pageNote }) {
     if (!p) { setGen({ pending: false, error: 'תאר מה צריך להיות בתמונה.' }); return; }
     setGen({ pending: true, error: '' });
     try {
-      const r = await generateImage(`Professional advertising photo for a window-cleaning business. ${p}`);
+      const r = await callAI('image', `Professional advertising photo for a window-cleaning business. ${p}`);
       if (!r.ok) { setGen({ pending: false, error: r.message || 'יצירת התמונה נכשלה.' }); return; }
       if (fileRef.current) fileRef.current.value = '';
       setAiImage(r.image);

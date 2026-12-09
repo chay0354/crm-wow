@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { runRoleAction } from '../team-actions.js';
+import { callAI } from '../../lib/ai-client.js';
 import { outputText } from '../../lib/team-text.js';
 import RoleOutput, { BUSINESS_KEY } from './RoleOutput.js';
 
@@ -25,7 +25,7 @@ export default function FlowRunner({ flow, steps, aiReady }) {
     for (let i = 0; i < steps.length; i++) {
       if (stop.current) break;
       setState((s) => s.map((x, j) => (j === i ? { status: 'run' } : x)));
-      const r = await runRoleAction(steps[i].id, { task: i === 0 ? input : `המשך את התהליך "${flow.name}". הקלט המקורי: ${input}`, business, previous });
+      const r = await callAI('role', steps[i].id, { task: i === 0 ? input : `המשך את התהליך "${flow.name}". הקלט המקורי: ${input}`, business, previous });
       if (!r.ok) {
         setState((s) => s.map((x, j) => (j === i ? { status: 'err', message: r.message } : x)));
         break;

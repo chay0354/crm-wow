@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
-import { chiefAction, executePending } from '../agent-actions.js';
+import { useEffect, useRef, useState } from 'react';
+import { usePending } from './Controls.js';
+import { executePending } from '../agent-actions.js';
+import { callAI } from '../../lib/ai-client.js';
 import { Result, useAction } from './Controls.js';
 
 const HISTORY_KEY = 'noa.chief.v1';
@@ -18,7 +20,7 @@ export default function ChiefChat({ aiReady }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [error, setError] = useState(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = usePending();
   const end = useRef(null);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export default function ChiefChat({ aiReady }) {
     let business = '';
     try { business = window.localStorage.getItem(BUSINESS_KEY) || ''; } catch {}
     start(async () => {
-      const r = await chiefAction(next.map(({ role, content }) => ({ role, content })), { business });
+      const r = await callAI('chief', next.map(({ role, content }) => ({ role, content })), { business });
       if (!r.ok) {
         setError(r.message);
         return;

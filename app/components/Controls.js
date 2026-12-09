@@ -1,15 +1,41 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { setStatus, setBudget, rename, archive } from '../manage-actions.js';
 
+// A plain pending flag, not a React transition: a transition left open while an AI call waits
+// holds every page navigation until it finishes, which made the whole app feel stuck.
+export function usePending() {
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
+  const run = useCallback(async (fn) => {
+    if (busy.current) return;
+    busy.current = true;
+    setPending(true);
+    try {
+      await fn();
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  }, []);
+  return [pending, run];
+}
+
+const DROPPED = { ok: false, message: 'החיבור נקטע. רענן את הדף ונסה שוב.' };
+
 export function useAction() {
-  const [pending, start] = useTransition();
+  const [pending, run] = usePending();
   const [result, setResult] = useState(null);
   const go = (fn) =>
-    start(async () => {
+    run(async () => {
       setResult(null);
-      setResult(await fn());
+      try {
+        setResult(await fn());
+      } catch {
+        // A dropped connection or a new deploy must not crash the page.
+        setResult(DROPPED);
+      }
     });
   return { pending, result, go, clear: () => setResult(null) };
 }

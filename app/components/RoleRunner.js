@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { runRoleAction } from '../team-actions.js';
+import { useEffect, useState } from 'react';
+import { usePending } from './Controls.js';
+import { callAI } from '../../lib/ai-client.js';
 import RoleOutput, { BUSINESS_KEY, HANDOFF_KEY } from './RoleOutput.js';
 
 const historyKey = (id) => `noa.team.${id}`;
@@ -13,7 +14,7 @@ export default function RoleRunner({ role, aiReady }) {
   const [history, setHistory] = useState([]);
   const [shown, setShown] = useState(0);
   const [error, setError] = useState(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = usePending();
 
   useEffect(() => {
     try {
@@ -32,7 +33,7 @@ export default function RoleRunner({ role, aiReady }) {
     try { business = window.localStorage.getItem(BUSINESS_KEY) || ''; } catch {}
     const previous = carry ? [{ role: carry.from, text: carry.text }] : [];
     start(async () => {
-      const r = await runRoleAction(role.id, { task, fields, business, previous });
+      const r = await callAI('role', role.id, { task, fields, business, previous });
       if (!r.ok) return setError(r.message);
       const entry = { at: Date.now(), task: task.slice(0, 200), output: r.output };
       const next = [entry, ...history].slice(0, 6);
