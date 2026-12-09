@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { generateConcepts, generateImage, createImage } from '../creative-actions.js';
 import { addAd, createCampaign } from '../manage-actions.js';
 import { Result, useAction } from './Controls.js';
@@ -61,7 +61,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
             const r = await generateConcepts(brief);
             if (r.ok) {
               setConcepts(r.concepts.map((c, i) => ({ ...c, key: `${Date.now()}-${i}`, link: brief.link })));
-              return { ok: true, message: `נוצרו ${r.concepts.length} מודעות. אפשר לערוך, ליצור תמונה ולהעלות לקמפיין.` };
+              return { ok: true, message: `נוצרו ${r.concepts.length} מודעות. התמונות נוצרות עכשיו.` };
             }
             return r;
           });
@@ -107,7 +107,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
           </label>
         </div>
         <div className="submit-row">
-          <button className="btn primary big" disabled={!aiReady || a.pending}>{a.pending ? 'הסוכן כותב…' : 'כתוב מודעות'}</button>
+          <button className="btn primary big" disabled={!aiReady || a.pending}>{a.pending ? 'הסוכן כותב…' : 'צור מודעות ותמונות'}</button>
           <Result result={a.result} />
         </div>
       </form>
@@ -234,19 +234,17 @@ function ConceptCard({ index, concept: c, brief, adsets, aiReady, canPublish, ma
       return r;
     });
 
-  const ownImage = (e) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (!/^image\/(jpeg|png)$/.test(f.type)) return window.alert('JPG או PNG בלבד.');
-    if (f.size > 4 * 1024 * 1024) return window.alert('התמונה גדולה מדי (עד 4MB).');
-    const reader = new FileReader();
-    reader.onload = () => onChange({ image: reader.result });
-    reader.readAsDataURL(f);
-  };
+  // Every ad gets its image right away; "תמונה אחרת" makes a new one.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || c.image || !aiReady || !c.imagePrompt) return;
+    started.current = true;
+    makeImg();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const publish = (e) => {
     e.preventDefault();
-    if (!c.image) return window.alert('צריך תמונה: צור אחת או העלה משלך.');
+    if (!c.image) return window.alert('התמונה עוד לא מוכנה. לחץ "צור תמונה".');
     const fd = new FormData();
     fd.set('message', c.message);
     fd.set('headline', c.headline);
@@ -308,10 +306,6 @@ function ConceptCard({ index, concept: c, brief, adsets, aiReady, canPublish, ma
             <button type="button" className="chip primary" disabled={!aiReady || img.pending} onClick={makeImg}>
               {img.pending ? 'יוצר תמונה… (עד דקה)' : c.image ? 'תמונה אחרת' : 'צור תמונה'}
             </button>
-            <label className="chip file-chip">
-              העלה תמונה משלך
-              <input type="file" accept="image/jpeg,image/png" onChange={ownImage} />
-            </label>
             {c.image && <a className="chip" href={c.image} download={`wowindow-ad-${index + 1}.jpg`}>הורדה</a>}
           </div>
           <details>
