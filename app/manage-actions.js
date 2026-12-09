@@ -122,11 +122,18 @@ export async function archive(id) {
   });
 }
 
-async function uploadImage(cfg, g, file) {
-  if (!file || typeof file === 'string' || !file.size) return null;
-  if (!/^image\/(jpeg|png)$/.test(file.type)) throw new UserError('התמונה צריכה להיות JPG או PNG.');
-  if (file.size > 4 * 1024 * 1024) throw new UserError('התמונה גדולה מדי (עד 4MB).');
-  const bytes = Buffer.from(await file.arrayBuffer()).toString('base64');
+// The image comes either as an uploaded file or, when made with AI in the form, as a data URL.
+async function uploadImage(cfg, g, file, dataUrl) {
+  let bytes;
+  const ai = typeof dataUrl === 'string' ? dataUrl.match(/^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/) : null;
+  if (file && typeof file !== 'string' && file.size) {
+    if (!/^image\/(jpeg|png)$/.test(file.type)) throw new UserError('התמונה צריכה להיות JPG או PNG.');
+    if (file.size > 4 * 1024 * 1024) throw new UserError('התמונה גדולה מדי (עד 4MB).');
+    bytes = Buffer.from(await file.arrayBuffer()).toString('base64');
+  } else if (ai) {
+    if (ai[2].length > 6 * 1024 * 1024) throw new UserError('התמונה גדולה מדי.');
+    bytes = ai[2];
+  } else return null;
   const res = await g.request(`${cfg.adAccountId}/adimages`, { bytes }, 'POST');
   const first = res.images && Object.values(res.images)[0];
   if (!first?.hash) throw new UserError('העלאת התמונה נכשלה.');
@@ -153,7 +160,7 @@ function linkData(c, imageHash) {
 
 async function createAd(cfg, g, adsetId, form, label) {
   const c = creativeFields(form);
-  const hash = await uploadImage(cfg, g, form.get('image'));
+  const hash = await uploadImage(cfg, g, form.get('image'), form.get('image_data'));
   if (!hash) throw new UserError('חסרה תמונה למודעה.');
   const creative = await g.request(
     `${cfg.adAccountId}/adcreatives`,
@@ -247,7 +254,7 @@ export async function editAd(form) {
     const old = spec?.link_data;
     if (!old || old.child_attachments) throw new UserError('אפשר לערוך מכאן רק מודעות תמונה בודדת.');
     const c = creativeFields(form);
-    const hash = await uploadImage(cfg, g, form.get('image'));
+    const hash = await uploadImage(cfg, g, form.get('image'), form.get('image_data'));
     const ld = linkData(c, hash || old.image_hash);
     if (!hash && !old.image_hash && old.picture) ld.picture = old.picture;
     const { link_data, ...rest } = spec;

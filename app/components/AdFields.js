@@ -23,9 +23,10 @@ export default function AdFields({ initial = {}, imageRequired, pageNote }) {
   const [mode, setMode] = useState('ai');
   const [prompt, setPrompt] = useState('');
   const [gen, setGen] = useState({ pending: false, error: '' });
+  const [aiImage, setAiImage] = useState('');
   const fileRef = useRef(null);
 
-  // Generate with AI and put the result into the file field, so the form submits it like an upload.
+  // Generate with AI; the result is sent with the form as image_data.
   const makeImage = async () => {
     const p = prompt.trim() || [headline, message].filter(Boolean).join('. ');
     if (!p) { setGen({ pending: false, error: 'תאר מה צריך להיות בתמונה.' }); return; }
@@ -33,11 +34,8 @@ export default function AdFields({ initial = {}, imageRequired, pageNote }) {
     try {
       const r = await generateImage(`Professional advertising photo for a window-cleaning business. ${p}`);
       if (!r.ok) { setGen({ pending: false, error: r.message || 'יצירת התמונה נכשלה.' }); return; }
-      const blob = await (await fetch(r.image)).blob();
-      const file = new File([blob], blob.type === 'image/png' ? 'ad.png' : 'ad.jpg', { type: blob.type });
-      const dt = new DataTransfer();
-      dt.items.add(file);
-      if (fileRef.current) fileRef.current.files = dt.files;
+      if (fileRef.current) fileRef.current.value = '';
+      setAiImage(r.image);
       setPreview(r.image);
       setGen({ pending: false, error: '' });
     } catch {
@@ -92,14 +90,17 @@ export default function AdFields({ initial = {}, imageRequired, pageNote }) {
             name="image"
             type="file"
             accept="image/jpeg,image/png"
-            required={imageRequired}
-            className={mode === 'ai' ? 'visually-hidden' : ''}
-            tabIndex={mode === 'ai' ? -1 : undefined}
+            required={imageRequired && mode === 'upload' && !aiImage}
+            hidden={mode === 'ai'}
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) setPreview(URL.createObjectURL(f));
+              if (f) { setAiImage(''); setPreview(URL.createObjectURL(f)); }
             }}
           />
+          <input type="hidden" name="image_data" value={aiImage} />
+          {imageRequired && mode === 'ai' && !aiImage && (
+            <input className="visually-hidden" tabIndex={-1} aria-hidden="true" required value="" onChange={() => {}} onInvalid={(e) => e.target.setCustomValidity('צור תמונה לפני שממשיכים.')} />
+          )}
         </div>
         {pageNote && <p className="sub">{pageNote}</p>}
       </div>
