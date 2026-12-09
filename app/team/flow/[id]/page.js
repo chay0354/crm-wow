@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pipelineById } from '../../../../lib/pipelines.js';
-import { roleByN } from '../../../../lib/roles.js';
+import { roleById } from '../../../../lib/roles.js';
 import { aiConfig } from '../../../../lib/openai.js';
 import FlowRunner from '../../../components/FlowRunner.js';
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
 export default async function FlowPage({ params }) {
   const flow = pipelineById((await params).id);
   if (!flow) notFound();
-  const steps = flow.steps.map((n) => roleByN(n)).map(({ n, id, name, does }) => ({ n, id, name, does }));
+  const steps = flow.steps.map((id) => roleById(id)).map(({ n, id, name, does }) => ({ n, id, name, does }));
   return (
     <main className="wrap narrow">
       <nav className="crumbs" aria-label="מיקום"><Link href="/">סוכן העל</Link><span aria-hidden="true">›</span><span>תהליכים</span></nav>

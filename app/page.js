@@ -6,6 +6,7 @@ import { checkReadiness } from '../lib/readiness.js';
 import { aiConfig } from '../lib/openai.js';
 import ChiefChat from './components/ChiefChat.js';
 import { ROLES } from '../lib/roles.js';
+import { loadStore, storeReady } from '../lib/store.js';
 import { PIPELINES } from '../lib/pipelines.js';
 
 export const dynamic = 'force-dynamic';
@@ -24,9 +25,10 @@ export default async function Home() {
   const cfg = getConfig();
   const metaReady = !missingConfig(cfg).length;
   const aiReady = Boolean(aiConfig().key);
-  const [dash, readiness] = await Promise.all([
+  const [dash, readiness, store] = await Promise.all([
     metaReady ? loadDashboard(cfg).catch(() => null) : null,
     metaReady && !cfg.mock ? checkReadiness(cfg).catch(() => null) : null,
+    storeReady() ? loadStore() : null,
   ]);
   const proposals = dash ? buildProposals(dash, cfg).proposals : [];
   const active = dash ? dash.campaigns.filter((c) => c.status === 'ACTIVE').length : 0;
@@ -45,12 +47,24 @@ export default async function Home() {
         <div className="agents9">
           {ROLES.map((r) => {
             const ads = r.screen === '/ads';
+            const shop = r.id === 'store';
             return (
-              <article key={r.id} className={`a9${ads ? ' wide' : ''}`}>
+              <article key={r.id} className={`a9${ads || shop ? ' wide' : ''}`}>
                 <Link href={r.screen || `/team/${r.id}`} className="a9-link">
                   <span className="role-n">{r.n}</span>
                   <b>{r.name}</b>
                 </Link>
+                {shop && (
+                  <div className="a9-ads">
+                    <Status tone={store?.ok ? 'ok' : 'warn'}>{store?.ok ? 'מחובר לחנות' : store ? 'שגיאה בחיבור' : 'לא מחובר'}</Status>
+                    <p className="a9-figs">
+                      {store?.ok ? <><b>{ils(store.summary.weekRevenue)}</b> · <b>{int(store.summary.weekOrders)}</b> הזמנות השבוע</> : 'אין נתונים'}
+                    </p>
+                    {store?.ok && store.summary.newOrders > 0 && (
+                      <Link href="/store" className="a9-wait"><b>{store.summary.newOrders}</b> הזמנות חדשות</Link>
+                    )}
+                  </div>
+                )}
                 {ads && (
                   <div className="a9-ads">
                     <Status tone={dash ? 'ok' : 'warn'}>{dash ? (cfg.mock ? 'דמו' : 'מחובר ל־Meta') : metaReady ? 'שגיאה בחיבור' : 'לא מחובר'}</Status>
