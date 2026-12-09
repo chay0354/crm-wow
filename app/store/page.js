@@ -2,7 +2,7 @@ import { loadStore, storeConfig } from '../../lib/store.js';
 import { roleById } from '../../lib/roles.js';
 import { aiConfig } from '../../lib/openai.js';
 import RoleRunner from '../components/RoleRunner.js';
-import { OrderStatus, CouponActions } from '../components/StoreControls.js';
+import { OrderStatus, CouponActions, ProductEditor, NewProduct, CouponEditor } from '../components/StoreControls.js';
 
 export const dynamic = 'force-dynamic';
 // The store agent runs on this page; an AI run can take up to a minute or two.
@@ -46,7 +46,13 @@ export default async function StorePage() {
             <div className="kpi"><span className="label">עמלות לתשלום</span><span className="value num">{ils(s.summary.commissionDue)}</span><span className="hint">{s.summary.activeCoupons} קופונים פעילים</span></div>
           </section>
 
-          <section className="panel store-panel" aria-labelledby="orders-h">
+          <section className="panel store-panel">
+<h2>ניהול מוצרים ומלאי</h2>
+<p>מלאי נמוך: {s.products.filter(p=>p.stock!=null&&p.stock<=p.low_stock_threshold).length} מוצרים</p>
+<details><summary>הוספת מוצר</summary><NewProduct/></details>
+{s.products.map(p=><details key={p.id}><summary>{p.name} · {ils(p.price)} · מלאי {p.stock??'לא הוגדר'} {p.active?'':'· מוסתר'} {p.stock!=null&&p.stock<=p.low_stock_threshold?'· מלאי נמוך':''}</summary><ProductEditor product={p}/></details>)}
+</section>
+<section className="panel store-panel" aria-labelledby="orders-h">
             <h2 id="orders-h">הזמנות לטיפול{waiting.length > 0 && <span className="count">{waiting.length}</span>}</h2>
             {waiting.length ? <Orders orders={waiting} /> : <p className="empty">אין הזמנות שממתינות.</p>}
           </section>
@@ -59,7 +65,7 @@ export default async function StorePage() {
           )}
 
           <section className="panel store-panel" aria-labelledby="coupons-h">
-              <h2 id="coupons-h">קופונים ושותפים</h2>
+              <h2 id="coupons-h">קופונים ושותפים</h2><details><summary>קופון חדש</summary><CouponEditor/></details>
               {s.coupons.length ? (
                 <div className="table-box">
                   <table>
@@ -73,7 +79,7 @@ export default async function StorePage() {
                           <td className="n num">{c.stats?.orders || 0}</td>
                           <td className="n num">{ils(c.stats?.sales)}</td>
                           <td className="n num">{ils(c.stats?.unpaid)}</td>
-                          <td><CouponActions code={c.code} active={c.active} unpaid={c.stats?.unpaid || 0} /></td>
+                          <td><CouponActions code={c.code} active={c.active} unpaid={c.stats?.unpaid || 0} /><details><summary>עריכה</summary><CouponEditor coupon={c}/></details></td>
                         </tr>
                       ))}
                     </tbody>
