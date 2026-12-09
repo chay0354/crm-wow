@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { generateImage } from '../creative-actions.js';
 
 export const CTA_LABELS = {
   LEARN_MORE: 'מידע נוסף',
@@ -19,6 +20,30 @@ export default function AdFields({ initial = {}, imageRequired, pageNote }) {
   const [message, setMessage] = useState(initial.body || '');
   const [headline, setHeadline] = useState(initial.title || '');
   const [cta, setCta] = useState(initial.cta || 'LEARN_MORE');
+  const [mode, setMode] = useState('ai');
+  const [prompt, setPrompt] = useState('');
+  const [gen, setGen] = useState({ pending: false, error: '' });
+  const fileRef = useRef(null);
+
+  // Generate with AI and put the result into the file field, so the form submits it like an upload.
+  const makeImage = async () => {
+    const p = prompt.trim() || [headline, message].filter(Boolean).join('. ');
+    if (!p) { setGen({ pending: false, error: 'תאר מה צריך להיות בתמונה.' }); return; }
+    setGen({ pending: true, error: '' });
+    try {
+      const r = await generateImage(`Professional advertising photo for a window-cleaning business. ${p}`);
+      if (!r.ok) { setGen({ pending: false, error: r.message || 'יצירת התמונה נכשלה.' }); return; }
+      const blob = await (await fetch(r.image)).blob();
+      const file = new File([blob], blob.type === 'image/png' ? 'ad.png' : 'ad.jpg', { type: blob.type });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      if (fileRef.current) fileRef.current.files = dt.files;
+      setPreview(r.image);
+      setGen({ pending: false, error: '' });
+    } catch {
+      setGen({ pending: false, error: 'יצירת התמונה נכשלה. נסה שוב.' });
+    }
+  };
 
   return (
     <div className="ad-fields">
@@ -47,19 +72,35 @@ export default function AdFields({ initial = {}, imageRequired, pageNote }) {
             ))}
           </select>
         </label>
-        <label className="field">
-          <span>{imageRequired ? 'תמונה (JPG/PNG, עד 4MB)' : 'תמונה חדשה (לא חובה — אחרת נשארת הנוכחית)'}</span>
+        <div className="field">
+          <span>{imageRequired ? 'תמונה' : 'תמונה חדשה (לא חובה)'}</span>
+          <div className="mode-tabs small" role="tablist">
+            <button type="button" role="tab" aria-selected={mode === 'ai'} className={mode === 'ai' ? 'on' : ''} onClick={() => setMode('ai')}>צור עם AI</button>
+            <button type="button" role="tab" aria-selected={mode === 'upload'} className={mode === 'upload' ? 'on' : ''} onClick={() => setMode('upload')}>העלאה</button>
+          </div>
+          {mode === 'ai' && (
+            <div className="ai-image">
+              <textarea rows={2} value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={1500} placeholder="מה בתמונה? (ריק = לפי הטקסט של המודעה)" />
+              <button type="button" className="chip primary" disabled={gen.pending} onClick={makeImage}>
+                {gen.pending ? 'יוצר… (עד דקה)' : preview ? 'תמונה אחרת' : 'צור תמונה'}
+              </button>
+              {gen.error && <p className="err">{gen.error}</p>}
+            </div>
+          )}
           <input
+            ref={fileRef}
             name="image"
             type="file"
             accept="image/jpeg,image/png"
             required={imageRequired}
+            className={mode === 'ai' ? 'visually-hidden' : ''}
+            tabIndex={mode === 'ai' ? -1 : undefined}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) setPreview(URL.createObjectURL(f));
             }}
           />
-        </label>
+        </div>
         {pageNote && <p className="sub">{pageNote}</p>}
       </div>
 

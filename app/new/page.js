@@ -3,6 +3,8 @@ import { NewCampaignForm } from '../components/NewCampaignForm.js';
 import { checkReadiness } from '../../lib/readiness.js';
 
 export const dynamic = 'force-dynamic';
+// AI image generation in the ad form can take close to a minute.
+export const maxDuration = 180;
 export const metadata = { title: 'קמפיין חדש – Wowindow' };
 
 export default async function NewPage() {

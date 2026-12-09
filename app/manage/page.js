@@ -6,6 +6,8 @@ import { BudgetEditor, EntityActions } from '../components/Controls.js';
 import { AddAdForm } from '../components/NewCampaignForm.js';
 
 export const dynamic = 'force-dynamic';
+// AI image generation in the ad form can take close to a minute.
+export const maxDuration = 180;
 export const metadata = { title: 'ניהול קמפיינים – Wowindow' };
 
 const STATUS = { ACTIVE: ['פעיל', 'ok'], PAUSED: ['מושהה', ''], CAMPAIGN_PAUSED: ['הקמפיין מושהה', ''], ADSET_PAUSED: ['מושהה', ''], IN_PROCESS: ['בעיבוד', 'warn'], PENDING_REVIEW: ['בבדיקת Meta', 'warn'], WITH_ISSUES: ['יש בעיה', 'bad'], DISAPPROVED: ['נדחה', 'bad'], PREAPPROVED: ['אושר מראש', 'warn'], PENDING_BILLING_INFO: ['חסר אמצעי תשלום', 'bad'] };
