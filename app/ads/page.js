@@ -87,7 +87,7 @@ export default async function Page() {
       </header>
 
       {!cfg.allowWrites && (
-        <p className="note">מצב הצעות בלבד: הסוכן קורא נתונים ומציע שינויים, אבל אי אפשר לאשר אותם. להפעלה מגדירים ALLOW_WRITES=true ב־Vercel.</p>
+        <p className="note">מצב הצעות בלבד (ALLOW_WRITES כבוי).</p>
       )}
 
       <section className="kpis" aria-label="מדדים">
@@ -120,10 +120,7 @@ export default async function Page() {
 
       <section className="queue" aria-labelledby="prop-h">
         <div className="queue-head">
-          <h2 id="prop-h">מחכה לאישור שלך{proposals.length > 0 && <span className="count">{proposals.length}</span>}</h2>
-          <p className="sub">
-            {benchmark ? `ההשוואה היא לעלות לליד של ${benchmarkLabel}: ${ils(benchmark, 1)}.` : 'עוד אין לידים להשוואה. הסוכן מחכה לנתונים.'} שינוי תקציב מקסימלי: {cfg.maxChangePct}%.
-          </p>
+          <h2 id="prop-h">לאישור{proposals.length > 0 && <span className="count">{proposals.length}</span>}</h2>
         </div>
         {proposals.length ? (
           <div className="queue-list">
@@ -137,7 +134,7 @@ export default async function Page() {
       <div className="cols">
         <section className="panel main" aria-labelledby="chart-h">
           <h2 id="chart-h">
-            הוצאה יומית, 14 ימים <span className="sub">המספר מעל עמודה הוא מספר הלידים</span>
+            הוצאה יומית, 14 ימים
           </h2>
           {data.daily.length ? (
             <>
@@ -179,7 +176,7 @@ export default async function Page() {
 
       <section className="panel" aria-labelledby="camp-h">
         <h2 id="camp-h">
-          קמפיינים <span className="sub">7 ימים אחרונים</span>
+          קמפיינים
         </h2>
         {data.campaigns.length ? (
           <div className="table-box">

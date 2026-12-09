@@ -9,7 +9,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport = { themeColor: '#123A34' };
+export const viewport = { themeColor: '#0A1312' };
 
 export default function RootLayout({ children }) {
   // Cheap, env-only checks: the shell shows connection state on every screen without calling Meta.

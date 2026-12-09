@@ -6,13 +6,11 @@ import { Result, useAction } from './Controls.js';
 
 const HISTORY_KEY = 'noa.chief.v1';
 const BUSINESS_KEY = 'noa.creative.business';
-const AGENT = { ads: 'מנהל הקמפיינים', team: 'הצוות' };
+const AGENT = { ads: 'מנהל הקמפיינים', creative: 'סוכן הקריאייטיב', team: 'הצוות' };
 const SUGGESTIONS = [
-  'קיבלתי פנייה בוואטסאפ — תפתח לה כרטיס ותגיד מה חסר להצעת מחיר',
-  'תכין הצעת מחיר לבניין 10 קומות, 40 דירות, חלונות חוץ',
-  'יש לי 3 לקוחות שלא שילמו — תנסח תזכורות',
-  'איך הקמפיינים עובדים השבוע?',
-  'איזה סוג עבודה משאיר לי הכי הרבה כסף לשעת צוות?',
+  'תכין הצעת מחיר לבניין 10 קומות',
+  'מי לא שילם?',
+  'איך הקמפיינים השבוע?',
 ];
 const KIND = { pause: 'להשהות', activate: 'להפעיל', set_budget: 'לשנות תקציב', archive: 'להעביר לארכיון' };
 
@@ -61,7 +59,6 @@ export default function ChiefChat({ aiReady }) {
         {empty ? (
           <>
             <h1 id="chief-h">מה צריך היום?</h1>
-            <p>סוכן העל מנהל את 9 הסוכנים — מהפנייה בוואטסאפ, הצעת מחיר, שיבוץ וגבייה ועד רווחיות ופרסום — ומחזיר תשובה אחת. מה ששולח, מוציא כסף או מתחייב מחכה לאישור שלך.</p>
           </>
         ) : (
           <>
@@ -77,20 +74,18 @@ export default function ChiefChat({ aiReady }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
-          placeholder={aiReady ? 'למשל: איזה קמפיין מביא לידים הכי זולים?' : 'סוכן העל צריך מפתח OpenAI כדי לענות'}
+          placeholder={aiReady ? 'מה צריך?' : 'חסר מפתח OpenAI'}
           disabled={!aiReady}
           maxLength={4000}
-          aria-label="הודעה לסוכן הראשי"
+          aria-label="הודעה לסוכן העל"
         />
         <div className="ask-bar">
-          <span className="ask-hint">Enter לשליחה, Shift+Enter לשורה חדשה</span>
           <button className="btn primary" disabled={!aiReady || pending || !input.trim()}>{pending ? 'רגע…' : 'שלח'}</button>
         </div>
       </form>
 
       {empty && (
         <div className="suggest" aria-label="שאלות לדוגמה">
-          <span className="suggest-label">אפשר להתחיל מכאן</span>
           {SUGGESTIONS.map((s) => (
             <button key={s} type="button" disabled={!aiReady || pending} onClick={() => send(s)}>{s}</button>
           ))}

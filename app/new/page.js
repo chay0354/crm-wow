@@ -14,11 +14,10 @@ export default async function NewPage() {
       <header className="header">
         <div>
         <h1>קמפיין חדש</h1>
-        <p className="lead">קמפיין, קהל ומודעה ראשונה בטופס אחד. הקמפיין נוצר מושהה, ושום דבר לא מוציא כסף עד שתלחץ "הפעל" במסך הניהול.</p>
         </div>
       </header>
       {missing.length > 0 && <p className="note">חסרים משתני סביבה: {missing.join(', ')}</p>}
-      {!cfg.allowWrites && <p className="note">שינויים כבויים. כדי ליצור קמפיינים, הגדר ALLOW_WRITES=true ב־Vercel ועשה Redeploy.</p>}
+      {!cfg.allowWrites && <p className="note">יצירה כבויה (ALLOW_WRITES).</p>}
       {readiness && (
         <details className="panel readiness" open={!readiness.ready}>
           <summary>

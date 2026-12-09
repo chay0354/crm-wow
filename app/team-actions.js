@@ -8,7 +8,7 @@ import { roleById } from '../lib/roles.js';
 export async function runRoleAction(id, input) {
   if (!aiConfig().key) return { ok: false, message: explainAIError(new AIError('missing', 401), 'noa_team_failed') };
   const role = roleById(id);
-  if (!role) return { ok: false, message: 'תפקיד לא מוכר.' };
+  if (!role || role.own) return { ok: false, message: 'תפקיד לא מוכר.' };
   const hasInput = String(input?.task || '').trim() || Object.values(input?.fields || {}).some((v) => String(v || '').trim()) || (input?.previous || []).length;
   if (!hasInput) return { ok: false, message: 'כתוב מה צריך, או הדבק נתונים.' };
   try {

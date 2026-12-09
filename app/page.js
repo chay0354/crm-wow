@@ -5,7 +5,7 @@ import { buildProposals } from '../lib/noa.js';
 import { checkReadiness } from '../lib/readiness.js';
 import { aiConfig } from '../lib/openai.js';
 import ChiefChat from './components/ChiefChat.js';
-import { ROLES, roleByN } from '../lib/roles.js';
+import { ROLES } from '../lib/roles.js';
 import { PIPELINES } from '../lib/pipelines.js';
 
 export const dynamic = 'force-dynamic';
@@ -39,8 +39,7 @@ export default async function Home() {
       <section className="team-sum" aria-labelledby="team-h">
         <div className="team-sum-head">
           <div>
-            <h2 id="team-h">9 הסוכנים של סוכן העל</h2>
-            <p className="sub">סוכן העל מפעיל אותם בשבילך מהשיחה למעלה. אפשר גם לפתוח כל סוכן ישירות.</p>
+            <h2 id="team-h">הסוכנים</h2>
           </div>
         </div>
         <div className="agents9">
@@ -51,18 +50,17 @@ export default async function Home() {
                 <Link href={r.screen || `/team/${r.id}`} className="a9-link">
                   <span className="role-n">{r.n}</span>
                   <b>{r.name}</b>
-                  <span className="role-does">{r.does}</span>
                 </Link>
                 {ads && (
                   <div className="a9-ads">
                     <Status tone={dash ? 'ok' : 'warn'}>{dash ? (cfg.mock ? 'דמו' : 'מחובר ל־Meta') : metaReady ? 'שגיאה בחיבור' : 'לא מחובר'}</Status>
                     <p className="a9-figs">
-                      {dash ? <>השבוע: <b>{ils(dash.week.spend)}</b> · <b>{int(dash.week.leads)}</b> לידים · <b>{int(active)}</b> קמפיינים פעילים</> : 'אין נתונים מ־Meta כרגע'}
+                      {dash ? <><b>{ils(dash.week.spend)}</b> · <b>{int(dash.week.leads)}</b> לידים השבוע</> : 'אין נתונים'}
                     </p>
                     {proposals.length > 0 && (
-                      <Link href="/ads" className="a9-wait"><b>{proposals.length}</b> {proposals.length === 1 ? 'הצעה מחכה לאישור שלך' : 'הצעות מחכות לאישור שלך'}</Link>
+                      <Link href="/ads" className="a9-wait"><b>{proposals.length}</b> לאישור</Link>
                     )}
-                    {missing.length > 0 && <p className="todo-warn">לפני עלייה לאוויר חסר: {missing.map((c) => c.label).join(', ')}. <Link href="/new">לפרטים</Link></p>}
+                    {missing.length > 0 && <p className="todo-warn">חסר: {missing.map((c) => c.label).join(', ')}</p>}
                   </div>
                 )}
               </article>
@@ -72,13 +70,12 @@ export default async function Home() {
       </section>
 
       <section className="stack" aria-labelledby="flows-h">
-        <h2 id="flows-h" className="sec-h">תהליכים — סוכן העל מריץ כמה סוכנים ברצף</h2>
+        <h2 id="flows-h" className="sec-h">תהליכים</h2>
         <div className="flow-cards">
           {PIPELINES.map((p) => (
             <Link key={p.id} href={`/team/flow/${p.id}`} className="flow-card">
               <b>{p.name}</b>
-              <span className="sub">{p.blurb}</span>
-              <span className="chain">{p.steps.map((n) => roleByN(n).name).join(' ← ')}</span>
+              <span className="chain">{p.steps.length} סוכנים ברצף</span>
             </Link>
           ))}
         </div>

@@ -75,7 +75,7 @@ export function NewCampaignForm({ disabled, maxBudget }) {
             </select>
           </label>
         </div>
-        <p className="sub">מיקום: כל ישראל. מיקומי מודעות: אוטומטי (פייסבוק ואינסטגרם, לפי מה ש־Meta מחליטה שעובד).</p>
+        <p className="sub">כל ישראל · מיקומים אוטומטיים</p>
       </section>
 
       <section className="panel form-step">

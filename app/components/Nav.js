@@ -36,11 +36,11 @@ const Icon = {
 const CHIEF = { href: '/', label: 'סוכן העל', icon: Icon.chief, match: (p) => p === '/' };
 const AGENTS = ROLES.map((r) => {
   const href = r.screen || `/team/${r.id}`;
-  return { n: r.n, href, label: r.name, match: (p) => (r.screen === '/ads' ? ADS.includes(p) : p === `/team/${r.id}`) };
+  return { n: r.n, href, label: r.name, match: (p) => (r.screen === '/ads' ? ADS.includes(p) : p === (r.screen || `/team/${r.id}`)) };
 });
 const MOBILE = [
   { href: '/', label: 'סוכן העל', icon: Icon.chief, match: (p) => p === '/' },
-  { href: '/team', label: '9 הסוכנים', icon: Icon.team, match: (p) => p !== '/' },
+  { href: '/team', label: 'הסוכנים', icon: Icon.team, match: (p) => p !== '/' },
 ];
 
 function StatusList({ status }) {
@@ -74,7 +74,7 @@ export default function Nav({ status }) {
             <Link href="/" aria-current={path === '/' ? 'page' : undefined}>{CHIEF.icon}{CHIEF.label}</Link>
           </div>
           <div className="nav-tree">
-            <Link href="/team" className={`nav-tree-h${path === '/team' ? ' on' : ''}`}>9 הסוכנים</Link>
+            <Link href="/team" className={`nav-tree-h${path === '/team' ? ' on' : ''}`}>{ROLES.length} הסוכנים</Link>
             {AGENTS.map((t) => {
               const on = t.match(path);
               return (

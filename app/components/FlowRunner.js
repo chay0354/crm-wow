@@ -45,8 +45,8 @@ export default function FlowRunner({ flow, steps, aiReady }) {
         </label>
         <div className="submit-row">
           <div className="row">
-            <button className="btn primary big" disabled={!aiReady || running || !input.trim()}>{running ? 'התהליך רץ…' : `הפעל ${steps.length} סוכנים ברצף`}</button>
-            {running && <button type="button" className="chip" onClick={() => { stop.current = true; }}>עצור אחרי השלב הנוכחי</button>}
+            <button className="btn primary big" disabled={!aiReady || running || !input.trim()}>{running ? 'רץ…' : 'הפעל'}</button>
+            {running && <button type="button" className="chip" onClick={() => { stop.current = true; }}>עצור</button>}
           </div>
         </div>
       </form>
@@ -60,7 +60,6 @@ export default function FlowRunner({ flow, steps, aiReady }) {
                 <span className="fs-n">{s.n}</span>
                 <div>
                   <h3>{s.name}</h3>
-                  <p className="sub">{s.does}</p>
                 </div>
                 <span className={`pill ${st.status === 'done' ? 'ok' : st.status === 'err' ? 'bad' : st.status === 'run' ? 'warn' : ''}`}>
                   <span className="dot" />

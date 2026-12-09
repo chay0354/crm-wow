@@ -56,7 +56,7 @@ export default async function ManagePage() {
         </div>
       </header>
       {missing.length > 0 && <p className="note">חסרים משתני סביבה: {missing.join(', ')}</p>}
-      {off && <p className="note">שינויים כבויים, אפשר רק לצפות. להפעלה מגדירים ALLOW_WRITES=true ב־Vercel ועושים Redeploy.</p>}
+      {off && <p className="note">צפייה בלבד (ALLOW_WRITES כבוי).</p>}
       {error && <p className="note bad">Meta לא החזירה נתונים: {error}</p>}
 
       {data && data.campaigns.length === 0 && (

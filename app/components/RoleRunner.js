@@ -46,10 +46,9 @@ export default function RoleRunner({ role, aiReady }) {
   return (
     <div className="runner">
       <form className="panel brief" onSubmit={(e) => { e.preventDefault(); run(); }}>
-        <h2>מה צריך</h2>
         {carry && (
           <div className="carry">
-            <span>ממשיך מהפלט של <b>{carry.from}</b></span>
+            <span>ממשיך מ<b>{carry.from}</b></span>
             <button type="button" className="link" onClick={() => setCarry(null)}>הסר</button>
           </div>
         )}
@@ -78,7 +77,7 @@ export default function RoleRunner({ role, aiReady }) {
           </button>
           {error && <div className="result err">{error}</div>}
         </div>
-        <p className="law">הסוכן רשאי לבד: {role.may}. חוזר אליך לאישור: {role.approve}. שום דבר לא נשלח, מתפרסם או משלם מכאן.</p>
+        <p className="law">באישורך: {role.approve}</p>
       </form>
 
       <div className="concepts">
@@ -91,12 +90,11 @@ export default function RoleRunner({ role, aiReady }) {
             ))}
           </div>
         )}
-        {pending && !current && <div className="concepts-empty"><h2>עובד על זה</h2><p>בדרך כלל פחות מדקה.</p></div>}
+        {pending && !current && <div className="concepts-empty"><h2>עובד על זה…</h2></div>}
         {current ? (
           <div className="panel"><RoleOutput output={current.output} /></div>
         ) : !pending && (
           <div className="concepts-empty">
-            <h2>{role.name}</h2>
             <p>{role.does}</p>
           </div>
         )}

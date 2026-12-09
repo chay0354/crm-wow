@@ -23,7 +23,6 @@ export default async function FlowPage({ params }) {
       <header className="header">
         <div>
           <h1>{flow.name}</h1>
-          <p className="lead">{flow.blurb} כל סוכן מקבל את מה שהקודמים הכינו. בסוף תקבל את כל הצעדים, וכל מה שדורש אישור מסומן.</p>
         </div>
       </header>
       <FlowRunner flow={flow} steps={steps} aiReady={Boolean(aiConfig().key)} />
