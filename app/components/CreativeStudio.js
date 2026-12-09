@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { generateConcepts, generateImage } from '../creative-actions.js';
+import { generateConcepts, generateImage, createImage } from '../creative-actions.js';
 import { addAd, createCampaign } from '../manage-actions.js';
 import { Result, useAction } from './Controls.js';
 import { CTA_LABELS } from './AdFields.js';
@@ -42,7 +42,15 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
 
   const set = (k) => (e) => setBrief((b) => ({ ...b, [k]: e.target.value }));
 
+  const [mode, setMode] = useState('ads');
+
   return (
+    <>
+    <div className="mode-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected={mode === 'ads'} className={mode === 'ads' ? 'on' : ''} onClick={() => setMode('ads')}>מודעות</button>
+      <button type="button" role="tab" aria-selected={mode === 'images'} className={mode === 'images' ? 'on' : ''} onClick={() => setMode('images')}>תמונות</button>
+    </div>
+    {mode === 'images' ? <ImageMaker aiReady={aiReady} business={brief.business} /> : (
     <div className="creative">
       <form
         className="panel brief"
@@ -124,6 +132,86 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
           onRemove={() => setConcepts((list) => list.filter((x) => x.key !== c.key))}
         />
       ))}
+      </div>
+    </div>
+    )}
+    </>
+  );
+}
+
+const STYLE_OPTIONS = [
+  ['photo', 'צילום'],
+  ['ad', 'צילום פרסומי'],
+  ['lifestyle', 'אנשים ובית'],
+  ['illustration', 'איור'],
+  ['render', 'הדמיה תלת-ממדית'],
+];
+const FORMAT_OPTIONS = [
+  ['square', 'ריבוע'],
+  ['portrait', 'סטורי'],
+  ['landscape', 'לרוחב'],
+];
+
+function ImageMaker({ aiReady, business }) {
+  const [req, setReq] = useState({ description: '', style: 'photo', format: 'square' });
+  const [images, setImages] = useState([]);
+  const a = useAction();
+  const set = (k) => (e) => setReq((r) => ({ ...r, [k]: e.target.value }));
+
+  const run = () => a.go(async () => {
+    const r = await createImage({ ...req, business });
+    if (!r.ok) return r;
+    setImages((list) => [{ key: Date.now(), src: r.image, ...req }, ...list]);
+    return { ok: true, message: 'מוכן.' };
+  });
+
+  return (
+    <div className="creative">
+      <form className="panel brief" onSubmit={(e) => { e.preventDefault(); run(); }}>
+        <h2>תמונה חדשה</h2>
+        <div className="fields">
+          <label className="field">
+            <span>מה בתמונה</span>
+            <textarea rows={4} required value={req.description} onChange={set('description')} maxLength={1500} placeholder="למשל: חלון ויטרינה מבריק אחרי ניקוי, אור בוקר, רחוב תל-אביבי ברקע" />
+          </label>
+          <div className="fields two">
+            <label className="field">
+              <span>סגנון</span>
+              <select value={req.style} onChange={set('style')}>
+                {STYLE_OPTIONS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+            </label>
+            <label className="field">
+              <span>פורמט</span>
+              <select value={req.format} onChange={set('format')}>
+                {FORMAT_OPTIONS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+            </label>
+          </div>
+        </div>
+        <div className="submit-row">
+          <button className="btn primary big" disabled={!aiReady || a.pending}>{a.pending ? 'יוצר… (עד דקה)' : 'צור תמונה'}</button>
+          <Result result={a.result} />
+        </div>
+      </form>
+
+      <div className="gallery">
+        {images.length === 0 && !a.pending && (
+          <div className="concepts-empty"><h2>התמונות יופיעו כאן</h2></div>
+        )}
+        {a.pending && <div className={`gallery-item loading f-${req.format}`} aria-label="יוצר תמונה" />}
+        {images.map((im, i) => (
+          <figure key={im.key} className="gallery-item">
+            <img src={im.src} alt={im.description} className={`f-${im.format}`} />
+            <figcaption>
+              <span>{im.description}</span>
+              <span className="img-actions">
+                <a className="chip" href={im.src} download={`wowindow-image-${images.length - i}.jpg`}>הורדה</a>
+                <button type="button" className="chip danger" onClick={() => setImages((l) => l.filter((x) => x.key !== im.key))}>מחק</button>
+              </span>
+            </figcaption>
+          </figure>
+        ))}
       </div>
     </div>
   );
