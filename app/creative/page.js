@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 180;
 export const metadata = { title: 'סוכן הקריאייטיב – Wowindow' };
 
-export default async function CreativePage() {
+export default async function CreativePage({ searchParams }) {
+  const workspace = (await searchParams)?.workspace === 'shop' ? 'shop' : 'services';
   const cfg = getConfig();
   const missing = missingConfig(cfg);
   const aiReady = Boolean(aiConfig().key);
@@ -33,7 +34,7 @@ export default async function CreativePage() {
       )}
       {missing.length > 0 && <div className="note">Meta לא מחובר — אפשר ליצור, לא להעלות.</div>}
       {!cfg.allowWrites && <div className="note">העלאה כבויה (ALLOW_WRITES).</div>}
-      <CreativeStudio adsets={adsets} aiReady={aiReady} canPublish={cfg.allowWrites && !missing.length} maxBudget={cfg.maxTotalDailyBudget} />
+      <CreativeStudio key={workspace} workspace={workspace} adsets={adsets} aiReady={aiReady} canPublish={cfg.allowWrites && !missing.length} maxBudget={cfg.maxTotalDailyBudget} />
     </main>
   );
 }
