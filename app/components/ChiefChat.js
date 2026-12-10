@@ -16,7 +16,9 @@ const SUGGESTIONS = [
 ];
 const KIND = { pause: 'להשהות', activate: 'להפעיל', set_budget: 'לשנות תקציב', archive: 'להעביר לארכיון' };
 
-export default function ChiefChat({ aiReady }) {
+export default function ChiefChat({ aiReady, workspace = 'services' }) {
+  const historyKey = HISTORY_KEY + '.' + workspace;
+  const shop = workspace === 'shop';
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [error, setError] = useState(null);
@@ -25,13 +27,13 @@ export default function ChiefChat({ aiReady }) {
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || '[]');
+      const saved = JSON.parse(window.localStorage.getItem(historyKey) || '[]');
       // Approval buttons are only valid in the session that produced them, so they aren't restored.
       if (Array.isArray(saved)) setMessages(saved.slice(-40).map(({ pending, ...m }) => m));
     } catch {}
   }, []);
   useEffect(() => {
-    try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-40))); } catch {}
+    try { window.localStorage.setItem(historyKey, JSON.stringify(messages.slice(-40))); } catch {}
     end.current?.scrollIntoView({ block: 'nearest' });
   }, [messages]);
 
@@ -43,9 +45,9 @@ export default function ChiefChat({ aiReady }) {
     const next = [...messages, { role: 'user', content: q }];
     setMessages(next);
     let business = '';
-    try { business = window.localStorage.getItem(BUSINESS_KEY) || ''; } catch {}
+    try { business = window.localStorage.getItem(BUSINESS_KEY + '.' + workspace) || ''; } catch {}
     start(async () => {
-      const r = await callAI('chief', next.map(({ role, content }) => ({ role, content })), { business });
+      const r = await callAI('chief', next.map(({ role, content }) => ({ role, content })), { business: (shop ? 'חנות מוצרי ניקיון בלבד, אתר https://wow-store-front.vercel.app. התמקד במוצרים, הזמנות ומכירות. ' : 'חברת שירותי ניקיון בלבד, אתר https://wowindow.vercel.app. התמקד בשירותים ולידים. ') + business });
       if (!r.ok) {
         setError(r.message);
         return;
@@ -88,7 +90,7 @@ export default function ChiefChat({ aiReady }) {
 
       {empty && (
         <div className="suggest" aria-label="שאלות לדוגמה">
-          {SUGGESTIONS.map((s) => (
+          {(shop ? ['מה מצב המלאי?', 'מה כדאי לקדם בחנות?', 'מה מצב ההזמנות?'] : SUGGESTIONS).map((s) => (
             <button key={s} type="button" disabled={!aiReady || pending} onClick={() => send(s)}>{s}</button>
           ))}
         </div>
