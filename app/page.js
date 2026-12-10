@@ -21,7 +21,10 @@ function Status({ tone, children }) {
   return <span className={`pill ${tone}`}><span className="dot" />{children}</span>;
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }) {
+  const workspace = (await searchParams)?.workspace === 'shop' ? 'shop' : 'services';
+  const shopMode = workspace === 'shop';
+  const roles = ROLES.filter(r => shopMode ? ['store','creative','paid-campaigns','profitability','acquisition-analyst','followup','collections'].includes(r.id) : r.id !== 'store');
   const cfg = getConfig();
   const metaReady = !missingConfig(cfg).length;
   const aiReady = Boolean(aiConfig().key);
@@ -36,7 +39,9 @@ export default async function Home() {
 
   return (
     <main className="wrap home-one">
-      <ChiefChat aiReady={aiReady} />
+      <header className="header"><div><h1>{shopMode ? 'חנות מוצרי ניקיון' : 'חברת הניקיון Wowindow'}</h1><p className="sub">{shopMode ? 'מכירות, מוצרים ושיווק החנות' : 'שירותי ניקיון, לידים ועבודות'}</p></div></header>
+      <nav className="mode-tabs"><Link className={!shopMode?'on':''} href="/?workspace=services">חברת הניקיון</Link><Link className={shopMode?'on':''} href="/?workspace=shop">חנות מוצרי ניקיון</Link></nav>
+      <ChiefChat key={workspace} workspace={workspace} aiReady={aiReady} />
 
       <section className="team-sum" aria-labelledby="team-h">
         <div className="team-sum-head">
@@ -45,12 +50,12 @@ export default async function Home() {
           </div>
         </div>
         <div className="agents9">
-          {ROLES.map((r) => {
+          {roles.map((r) => {
             const ads = r.screen === '/ads';
             const shop = r.id === 'store';
             return (
               <article key={r.id} className={`a9${ads || shop ? ' wide' : ''}`}>
-                <Link href={r.screen || `/team/${r.id}`} className="a9-link">
+                <Link href={(r.screen || `/team/${r.id}`) + '?workspace=' + workspace} className="a9-link">
                   <span className="role-n">{r.n}</span>
                   <b>{r.name}</b>
                 </Link>
@@ -86,7 +91,7 @@ export default async function Home() {
       <section className="stack" aria-labelledby="flows-h">
         <h2 id="flows-h" className="sec-h">תהליכים</h2>
         <div className="flow-cards">
-          {PIPELINES.map((p) => (
+          {(shopMode ? [] : PIPELINES).map((p) => (
             <Link key={p.id} href={`/team/flow/${p.id}`} className="flow-card">
               <b>{p.name}</b>
               <span className="chain">{p.steps.length} סוכנים ברצף</span>
