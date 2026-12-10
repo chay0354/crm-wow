@@ -30,15 +30,18 @@ function dataUrlToFile(url) {
   return new File([bytes], type === 'image/png' ? 'ad.png' : 'ad.jpg', { type });
 }
 
-export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget }) {
+export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget, workspace = 'services' }) {
+  const businessKey = BUSINESS_KEY + '.' + workspace;
+  const draftKey = DRAFT_KEY + '.' + workspace;
+  const shop = workspace === 'shop';
   const [brief, setBrief] = useState({ business: '', offer: '', audience: '', tone: 'pro', objective: 'OUTCOME_TRAFFIC', link: '' });
   const [concepts, setConcepts] = useState([]);
   const a = useAction();
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(BUSINESS_KEY);
-      setBrief((b) => ({ ...b, business: saved || DEFAULT_BUSINESS, link: b.link || 'https://wowindow.com' }));
+      const saved = window.localStorage.getItem(businessKey);
+      setBrief((b) => ({ ...b, business: saved || (shop ? 'חנות Wowindow למוצרי ניקיון' : DEFAULT_BUSINESS), link: b.link || (shop ? 'https://wow-store-front.vercel.app' : 'https://wowindow.vercel.app') }));
     } catch {}
   }, []);
 
@@ -46,14 +49,14 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
   const restored = useRef(false);
   useEffect(() => {
     try {
-      const saved = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) || 'null');
+      const saved = JSON.parse(window.sessionStorage.getItem(draftKey) || 'null');
       if (Array.isArray(saved) && saved.length) setConcepts(saved.slice(0, 1));
     } catch {}
     restored.current = true;
   }, []);
   useEffect(() => {
     if (!restored.current) return;
-    try { window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(concepts)); } catch {}
+    try { window.sessionStorage.setItem(draftKey, JSON.stringify(concepts)); } catch {}
   }, [concepts]);
 
   const set = (k) => (e) => setBrief((b) => ({ ...b, [k]: e.target.value }));
@@ -72,7 +75,7 @@ export default function CreativeStudio({ adsets, aiReady, canPublish, maxBudget 
         className="panel brief"
         onSubmit={(e) => {
           e.preventDefault();
-          try { window.localStorage.setItem(BUSINESS_KEY, brief.business); } catch {}
+          try { window.localStorage.setItem(businessKey, brief.business); } catch {}
           a.go(async () => {
             const r = await callAI('concepts', { ...brief, count: 1 });
             if (r.ok) {
