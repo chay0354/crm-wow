@@ -6,7 +6,9 @@ import { executePending } from '../agent-actions.js';
 import { callAI } from '../../lib/ai-client.js';
 import { Result, useAction } from './Controls.js';
 
-const HISTORY_KEY = 'noa.chief.v1';
+// v2: the conversation was cleared on 13 Dec 2026; the old v1 history is deleted on load.
+const HISTORY_KEY = 'noa.chief.v2';
+const OLD_HISTORY_KEY = 'noa.chief.v1';
 const BUSINESS_KEY = 'noa.creative.business';
 const AGENT = { ads: 'מנהל הקמפיינים', creative: 'סוכן הקריאייטיב', team: 'הצוות' };
 const SUGGESTIONS = [
@@ -27,6 +29,7 @@ export default function ChiefChat({ aiReady, workspace = 'services' }) {
 
   useEffect(() => {
     try {
+      window.localStorage.removeItem(OLD_HISTORY_KEY + '.' + workspace);
       const saved = JSON.parse(window.localStorage.getItem(historyKey) || '[]');
       // Approval buttons are only valid in the session that produced them, so they aren't restored.
       if (Array.isArray(saved)) setMessages(saved.slice(-40).map(({ pending, ...m }) => m));
@@ -108,7 +111,7 @@ export default function ChiefChat({ aiReady, workspace = 'services' }) {
                   ))}
                 </ul>
               )}
-              <div className="bubble">{m.content}</div>
+              <div className="bubble">{m.role === 'assistant' ? <Rich text={m.content} /> : m.content}</div>
               {m.pending?.map((p, j) => <PendingCard key={j} action={p} />)}
             </div>
           ))}
@@ -155,4 +158,26 @@ function PendingCard({ action }) {
       <Result result={a.result} />
     </div>
   );
+}
+
+// Shows the model's light markdown as formatting: **bold**, ### headings as bold lines,
+// and "- " / "* " bullets as "•". Built from React elements, never raw HTML.
+function Rich({ text }) {
+  const lines = String(text || '').split('\n');
+  return lines.map((line, i) => {
+    let l = line;
+    let heading = false;
+    const h = l.match(/^\s{0,3}#{1,6}\s+(.*)$/);
+    if (h) { l = h[1]; heading = true; }
+    l = l.replace(/^(\s*)[-*]\s+/, '$1• ');
+    const parts = l.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, j) =>
+      /^\*\*[^*]+\*\*$/.test(part) ? <strong key={j}>{part.slice(2, -2)}</strong> : part.replace(/\*\*/g, '')
+    );
+    return (
+      <span key={i}>
+        {heading ? <strong>{parts}</strong> : parts}
+        {i < lines.length - 1 ? '\n' : null}
+      </span>
+    );
+  });
 }
