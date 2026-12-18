@@ -5,7 +5,7 @@ import { buildProposals } from '../lib/noa.js';
 import { checkReadiness } from '../lib/readiness.js';
 import { aiConfig } from '../lib/openai.js';
 import ChiefChat from './components/ChiefChat.js';
-import { ROLES } from '../lib/roles.js';
+import { workspaceRoles } from '../lib/roles.js';
 import { loadStore, storeReady } from '../lib/store.js';
 import { PIPELINES } from '../lib/pipelines.js';
 
@@ -24,7 +24,7 @@ function Status({ tone, children }) {
 export default async function Home({ searchParams }) {
   const workspace = (await searchParams)?.workspace === 'shop' ? 'shop' : 'services';
   const shopMode = workspace === 'shop';
-  const roles = ROLES.filter(r => shopMode ? ['store','creative','paid-campaigns','profitability','acquisition-analyst','followup','collections'].includes(r.id) : r.id !== 'store');
+  const roles = workspaceRoles(workspace);
   const cfg = getConfig();
   const metaReady = !missingConfig(cfg).length;
   const aiReady = Boolean(aiConfig().key);

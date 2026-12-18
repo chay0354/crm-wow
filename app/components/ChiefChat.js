@@ -10,13 +10,13 @@ import { Result, useAction } from './Controls.js';
 const HISTORY_KEY = 'noa.chief.v2';
 const OLD_HISTORY_KEY = 'noa.chief.v1';
 const BUSINESS_KEY = 'noa.creative.business';
-const AGENT = { ads: 'מנהל הקמפיינים', creative: 'סוכן הקריאייטיב', team: 'הצוות' };
+const AGENT = { store: 'סוכן ניהול החנות', ads: 'מנהל הקמפיינים', creative: 'סוכן הקריאייטיב', team: 'הצוות' };
 const SUGGESTIONS = [
-  'תכין הצעת מחיר לבניין 10 קומות',
-  'מי לא שילם?',
-  'איך הקמפיינים השבוע?',
+  'קלוט ליד והכן לו הצעת מחיר',
+  'הכן מודעה ותמונה לשירות ניקוי חלונות',
+  'נתח את הקמפיינים והצע פעולות',
 ];
-const KIND = { pause: 'להשהות', activate: 'להפעיל', set_budget: 'לשנות תקציב', archive: 'להעביר לארכיון' };
+const KIND = { pause: 'להשהות', activate: 'להפעיל', set_budget: 'לשנות תקציב', archive: 'להעביר לארכיון', store_product: 'עדכון מוצר ומלאי', store_order: 'עדכון הזמנה', store_coupon: 'עדכון קופון', store_commissions: 'סימון עמלות כשולמו', create_campaign:'יצירת קמפיין מושהה' };
 
 export default function ChiefChat({ aiReady, workspace = 'services' }) {
   const historyKey = HISTORY_KEY + '.' + workspace;
@@ -36,7 +36,7 @@ export default function ChiefChat({ aiReady, workspace = 'services' }) {
     } catch {}
   }, []);
   useEffect(() => {
-    try { window.localStorage.setItem(historyKey, JSON.stringify(messages.slice(-40))); } catch {}
+    try { window.localStorage.setItem(historyKey, JSON.stringify(messages.slice(-40).map(({pending, artifacts, ...m}) => ({...m, artifacts:artifacts?.map(({image,...a}) => a)})))); } catch {}
     end.current?.scrollIntoView({ block: 'nearest' });
   }, [messages]);
 
@@ -50,12 +50,12 @@ export default function ChiefChat({ aiReady, workspace = 'services' }) {
     let business = '';
     try { business = window.localStorage.getItem(BUSINESS_KEY + '.' + workspace) || ''; } catch {}
     start(async () => {
-      const r = await callAI('chief', next.map(({ role, content }) => ({ role, content })), { business: (shop ? 'חנות מוצרי ניקיון בלבד, אתר https://wow-store-front.vercel.app. התמקד במוצרים, הזמנות ומכירות. ' : 'חברת שירותי ניקיון בלבד, אתר https://wowindow.vercel.app. התמקד בשירותים ולידים. ') + business });
+      const r = await callAI('chief', next.slice(-20).map(({ role, content, artifacts, actionResults }) => ({ role, content: [content, ...(artifacts || []).map(a => a.agent + ': ' + a.text.slice(0,2500)), ...(actionResults || [])].filter(Boolean).join('\n') })), { workspace, business: (shop ? 'חנות מוצרי ניקיון בלבד, אתר https://wow-store-front.vercel.app. התמקד במוצרים, הזמנות ומכירות. ' : 'חברת שירותי ניקיון בלבד, אתר https://wowindow.vercel.app. התמקד בשירותים ולידים. ') + business });
       if (!r.ok) {
         setError(r.message);
         return;
       }
-      setMessages((m) => [...m, { role: 'assistant', content: r.reply, steps: r.steps, pending: r.pending }]);
+      setMessages((m) => [...m, { role: 'assistant', content: r.reply, steps: r.steps, pending: r.pending, artifacts:r.artifacts }]);
     });
   };
 
@@ -70,7 +70,7 @@ export default function ChiefChat({ aiReady, workspace = 'services' }) {
         ) : (
           <>
             <h1 id="chief-h" className="chief-title">סוכן העל</h1>
-            <button type="button" className="link" onClick={() => { if (window.confirm('לנקות את השיחה?')) setMessages([]); }}>שיחה חדשה</button>
+            <button type="button" className="link" disabled={pending} onClick={() => { if (window.confirm('לנקות את השיחה?')) setMessages([]); }}>שיחה חדשה</button>
           </>
         )}
       </div>
@@ -81,7 +81,7 @@ export default function ChiefChat({ aiReady, workspace = 'services' }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); } }}
-          placeholder={aiReady ? 'מה צריך?' : 'חסר מפתח OpenAI'}
+          placeholder={aiReady ? 'תן משימה לסוכן העל…' : 'חסר מפתח OpenAI'}
           disabled={!aiReady}
           maxLength={4000}
           aria-label="הודעה לסוכן העל"
@@ -93,7 +93,7 @@ export default function ChiefChat({ aiReady, workspace = 'services' }) {
 
       {empty && (
         <div className="suggest" aria-label="שאלות לדוגמה">
-          {(shop ? ['מה מצב המלאי?', 'מה כדאי לקדם בחנות?', 'מה מצב ההזמנות?'] : SUGGESTIONS).map((s) => (
+          {(shop ? ['בדוק מלאי והצע עדכונים', 'הכן מודעה ותמונה לחנות', 'בדוק הזמנות שמחכות לטיפול'] : SUGGESTIONS).map((s) => (
             <button key={s} type="button" disabled={!aiReady || pending} onClick={() => send(s)}>{s}</button>
           ))}
         </div>
@@ -107,15 +107,18 @@ export default function ChiefChat({ aiReady, workspace = 'services' }) {
               {m.steps?.length > 0 && (
                 <ul className="steps" aria-label="מה נעשה">
                   {m.steps.map((s, j) => (
-                    <li key={j} className={s.ok ? '' : 'bad'}><b>{AGENT[s.agent] || s.agent}</b> {s.label}{s.ok ? '' : ' (נכשל)'}</li>
+                    <li key={j} className={s.ok ? '' : 'bad'}><b>{s.name || AGENT[s.agent] || s.agent}</b> {s.label}{s.ok ? '' : ' (נכשל)'}</li>
                   ))}
                 </ul>
               )}
               <div className="bubble">{m.role === 'assistant' ? <Rich text={m.content} /> : m.content}</div>
-              {m.pending?.map((p, j) => <PendingCard key={j} action={p} />)}
+              {m.artifacts?.map(a => <ArtifactCard key={a.run_id} artifact={a} workspace={workspace} />)}
+              {m.pending?.map((p, j) => <PendingCard key={j} action={p} image={m.artifacts?.find(a=>a.run_id===p.id)?.image}
+                onResult={message=>setMessages(list=>list.map((item,k)=>k===i?{...item, actionResults:[...(item.actionResults||[]), message]}:item))}/>)}
+              {!m.pending?.length && m.actionResults?.map((r,j)=><p className="sub" key={j}>{r}</p>)}
             </div>
           ))}
-          {pending && <div className="msg assistant"><span className="who">סוכן העל</span><div className="bubble typing"><span className="dots" aria-hidden="true"><i /><i /><i /></span>עובד על זה</div></div>}
+          {pending && <div className="msg assistant"><span className="who">סוכן העל</span><div className="bubble typing"><span className="dots" aria-hidden="true"><i /><i /><i /></span>מפעיל את הסוכנים ועובד על המשימה</div></div>}
           {error && <div className="result err">{error}</div>}
           <div ref={end} />
         </div>
@@ -125,7 +128,7 @@ export default function ChiefChat({ aiReady, workspace = 'services' }) {
   );
 }
 
-function PendingCard({ action }) {
+function PendingCard({ action, image, onResult }) {
   const a = useAction();
   const [done, setDone] = useState(false);
   const what = action.kind === 'set_budget' ? `${KIND.set_budget} ל־₪${action.amount} ליום` : KIND[action.kind];
@@ -133,6 +136,7 @@ function PendingCard({ action }) {
     <div className="pending-card">
       <div>
         <b>{what}: {action.name}</b>
+        {action.description && <p>{action.description}</p>}
         {action.reason && <p className="sub">{action.reason}</p>}
       </div>
       {!done && (
@@ -143,20 +147,44 @@ function PendingCard({ action }) {
             onClick={() => {
               if (!window.confirm(`${what} — "${action.name}"?`)) return;
               a.go(async () => {
-                const r = await executePending(action);
-                if (r.ok) setDone(true);
+                const r = await executePending(action.approval, action.kind === 'create_campaign' ? image : undefined);
+                if (r.ok) { setDone(true); onResult?.('בוצע: ' + what + ' — ' + action.name + '. ' + r.message); }
                 return r;
               });
             }}
           >
             {a.pending ? 'מבצע…' : 'אשר ובצע'}
           </button>
-          <button className="chip" disabled={a.pending} onClick={() => { setDone(true); a.clear(); }}>דחה</button>
+          <button className="chip" disabled={a.pending} onClick={() => { setDone(true); a.clear(); onResult?.('נדחה: ' + what + ' — ' + action.name); }}>דחה</button>
         </div>
       )}
       {done && !a.result && <span className="sub">נדחה</span>}
       <Result result={a.result} />
     </div>
+  );
+}
+
+function ArtifactCard({ artifact: a, workspace }) {
+  const [copied,setCopied] = useState(false);
+  const openStudio = () => {
+    if (!a.concept) return;
+    try {
+      const link = workspace === 'shop' ? 'https://wow-store-front.vercel.app' : 'https://wowindow.vercel.app';
+      window.sessionStorage.setItem('noa.creative.draft.'+workspace,JSON.stringify([{...a.concept,image:a.image,key:String(Date.now()),link}]));
+      window.location.href='/creative?workspace='+workspace;
+    } catch { window.alert('לא ניתן לשמור את הטיוטה. אפשר להעתיק את התוצר.'); }
+  };
+  return (
+    <details className="pending-card chief-artifact" style={{display:'block'}} open={Boolean(a.concept || a.image)}>
+      <summary><b>תוצר: {a.agent}</b></summary>
+      <div style={{whiteSpace:'pre-wrap',marginBlock:'12px',overflowWrap:'anywhere'}}>{a.text}</div>
+      {a.image && <img src={a.image} alt="תמונה שנוצרה על ידי סוכן הקריאייטיב" style={{maxWidth:'100%',maxHeight:420,borderRadius:10,display:'block'}}/>}
+      <div className="actions" style={{marginTop:12,flexWrap:'wrap'}}>
+        <button className="chip" type="button" onClick={async()=>{try{await navigator.clipboard.writeText(a.text);setCopied(true);}catch{window.alert('לא ניתן להעתיק אוטומטית.');}}}>{copied?'הועתק':'העתק תוצר'}</button>
+        {a.image && <a className="chip" href={a.image} download="wowindow-creative.jpg">הורד תמונה</a>}
+        {a.concept ? <button className="chip primary" type="button" onClick={openStudio}>פתח טיוטה בקריאייטיב</button> : <a className="chip" href={a.screen+'?workspace='+workspace}>מסך הסוכן</a>}
+      </div>
+    </details>
   );
 }
 
